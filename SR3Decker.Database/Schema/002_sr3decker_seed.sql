@@ -71,6 +71,7 @@ VALUES
   ('SpoofJackpoint',    'Spoof Jackpoint',       NULL,      'MPCP',             'Interrogation', 'Spoof',     0, 'mat', 39,  'Spoof a jackpoint for anonymous access.');
 
 -- Host templates — 4 canonical samples across the color spectrum.
+-- Additional hosts are generated procedurally via HostGenerator per SR3 core p.205.
 INSERT OR IGNORE INTO host_templates
   (id, name, color, security_rating, access_rating, control_rating, index_rating, files_rating, slave_rating, description, book_abbr, page)
 VALUES
@@ -146,6 +147,19 @@ VALUES
   (3, 'High-risk run: Aztechnology R&D',  'Restricted research node — Aztechnology R&D. Bring Sleaze, Attack, and a spare Deception.',   3, 'Restricted LTG',    'Orange', 7, 'Datajack (High-End)',    'Datajack',  6),
   (4, 'Black operation: Ares Military Grid', 'Military-grade node — Ares Military Grid. Expect lethal Black IC on the sheaf.',          4, 'Restricted LTG',    'Red',    9, 'Datajack (High-End)',    'Datajack',  6);
 
+-- Canonical grids (SR3 core p.202–203, Matrix supp. p.46–48).
+INSERT OR IGNORE INTO grids
+  (name, scope, color, security_rating, connection_type)
+VALUES
+  ('Seattle LTG',                'Ltg',  'Green',  4, 'Wirecom'),
+  ('California Free State LTG',  'Ltg',  'Green',  5, 'Wirecom'),
+  ('Denver LTG',                 'Ltg',  'Orange', 6, 'Wirecom'),
+  ('Restricted LTG',             'Ltg',  'Orange', 7, 'Wirecom'),
+  ('UCAS RTG',                   'Rtg',  'Orange', 7, 'Wirecom'),
+  ('PCC RTG',                    'Rtg',  'Orange', 7, 'Wirecom'),
+  ('CAS RTG',                    'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Private PLTG',               'Pltg', 'Red',   10, 'Wirecom');
+
 -- Bump the schema version stamp.
 DELETE FROM schema_version;
-INSERT INTO schema_version(version) VALUES (3);
+INSERT INTO schema_version(version) VALUES (4);

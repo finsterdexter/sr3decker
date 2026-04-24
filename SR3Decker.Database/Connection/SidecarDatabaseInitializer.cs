@@ -14,7 +14,7 @@ namespace SR3Decker.Database.Connection;
 public sealed class SidecarDatabaseInitializer
 {
     /// <summary>Current schema version — bump when a new migration is added.</summary>
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     private readonly DatabaseOptions _options;
 
@@ -71,6 +71,7 @@ public sealed class SidecarDatabaseInitializer
             DROP TABLE IF EXISTS scenarios;
             DROP TABLE IF EXISTS sheaf_templates;
             DROP TABLE IF EXISTS host_templates;
+            DROP TABLE IF EXISTS grids;
             DROP TABLE IF EXISTS system_operations;
             DROP TABLE IF EXISTS system_colors;
             DROP TABLE IF EXISTS jackpoint_values;

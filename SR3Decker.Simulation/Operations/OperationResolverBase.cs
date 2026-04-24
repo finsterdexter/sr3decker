@@ -52,6 +52,9 @@ public abstract class OperationResolverBase : IOperationResolver
         // Wound modifiers: +1 TN per 3 boxes on either persona stun or deck physical (SR3 core p.126).
         tn += WoundModifier(context.Session.PersonaStun) + WoundModifier(context.Session.DeckPhysical);
 
+        // SR3 target numbers are always at least 2.
+        tn = Math.Max(2, tn);
+
         // If the dice dialog already resolved the Matrix Test for us, reuse it — avoids double rolls.
         var matrixRoll = context.PrerolledMatrixRoll ?? Tests.RollMatrixTest(new MatrixTestRequest
         {

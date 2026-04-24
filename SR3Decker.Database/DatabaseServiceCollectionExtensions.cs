@@ -4,6 +4,7 @@ using SR3Decker.Database.Connection;
 using SR3Decker.Database.Decks;
 using SR3Decker.Database.Frames;
 using SR3Decker.Database.Gear;
+using SR3Decker.Database.Grids;
 using SR3Decker.Database.Glossary;
 using SR3Decker.Database.Hosts;
 using SR3Decker.Database.Ic;
@@ -30,6 +31,7 @@ public static class DatabaseServiceCollectionExtensions
         services.AddSingleton<ProgramRepository>();
         services.AddSingleton<IcRepository>();
         services.AddSingleton<SystemOperationRepository>();
+        services.AddSingleton<GridRepository>();
         services.AddSingleton<HostTemplateRepository>();
         services.AddSingleton<JackpointRepository>();
         services.AddSingleton<RulesGlossaryRepository>();

@@ -8,9 +8,12 @@ using SR3Decker.Avalonia.ViewModels.Dialogs;
 using SR3Decker.Data.Grids;
 using SR3Decker.Data.Hosts;
 using SR3Decker.Data.Operations;
+using SR3Decker.Database.Grids;
 using SR3Decker.Database.Hosts;
 using SR3Decker.Database.Jackpoints;
 using SR3Decker.Database.Operations;
+using SR3Decker.Simulation.Dice;
+using SR3Decker.Simulation.Hosts;
 using SR3Decker.Simulation.Operations;
 using SR3Decker.Simulation.Session;
 using Program = SR3Decker.Data.Programs.Program;
@@ -31,6 +34,7 @@ public partial class ConnectTabViewModel : ViewModelBase
     private readonly IMatrixSessionService _session;
     private readonly DeckerTabViewModel _deckerTab;
     private readonly JackpointRepository _jackpoints;
+    private readonly GridRepository _grids;
     private readonly HostTemplateRepository _hosts;
     private readonly ScenarioCatalog _scenarios;
     private readonly IDialogService _dialogs;
@@ -40,6 +44,7 @@ public partial class ConnectTabViewModel : ViewModelBase
         IMatrixSessionService session,
         DeckerTabViewModel deckerTab,
         JackpointRepository jackpoints,
+        GridRepository grids,
         HostTemplateRepository hosts,
         ScenarioCatalog scenarios,
         IDialogService dialogs,
@@ -48,22 +53,27 @@ public partial class ConnectTabViewModel : ViewModelBase
         _session = session;
         _deckerTab = deckerTab;
         _jackpoints = jackpoints;
+        _grids = grids;
         _hosts = hosts;
         _scenarios = scenarios;
         _dialogs = dialogs;
         _operations = operations;
 
         JackpointOptions = new ObservableCollection<JackpointValue>(_jackpoints.All);
+        GridOptions = new ObservableCollection<Grid>(_grids.All);
+        EntryGridOptions = new ObservableCollection<Grid>(_grids.All.Where(g => g.Scope == GridScope.Ltg));
         HostOptions = new ObservableCollection<HostTemplate>(_hosts.All);
-        GridScopes = new ObservableCollection<GridScope>(Enum.GetValues<GridScope>());
         SystemColors = new ObservableCollection<SystemColor>(new[]
         {
             SystemColor.Blue, SystemColor.Green, SystemColor.Orange, SystemColor.Red,
         });
+        HostArchetypeOptions = new ObservableCollection<HostGenerator.Archetype>(Enum.GetValues<HostGenerator.Archetype>());
         PathItems = new ObservableCollection<PathItemViewModel>();
         Scenarios = new ObservableCollection<MatrixScenario>(_scenarios.All);
 
         SelectedJackpoint = JackpointOptions.FirstOrDefault();
+        SelectedEntryGrid = EntryGridOptions.FirstOrDefault(g => g.Name.Contains("Seattle")) ?? EntryGridOptions.FirstOrDefault();
+        SelectedTraverseGrid = GridOptions.FirstOrDefault(g => g.Name.Contains("UCAS")) ?? GridOptions.FirstOrDefault();
         SelectedHost = HostOptions.FirstOrDefault();
         SelectedScenario = Scenarios.FirstOrDefault();
 
@@ -72,25 +82,22 @@ public partial class ConnectTabViewModel : ViewModelBase
     }
 
     public ObservableCollection<JackpointValue> JackpointOptions { get; }
+    public ObservableCollection<Grid> GridOptions { get; }
+    public ObservableCollection<Grid> EntryGridOptions { get; }
     public ObservableCollection<HostTemplate> HostOptions { get; }
-    public ObservableCollection<GridScope> GridScopes { get; }
     public ObservableCollection<SystemColor> SystemColors { get; }
+    public ObservableCollection<HostGenerator.Archetype> HostArchetypeOptions { get; }
     public ObservableCollection<PathItemViewModel> PathItems { get; }
     public ObservableCollection<MatrixScenario> Scenarios { get; }
 
     [ObservableProperty] private JackpointValue? _selectedJackpoint;
+    [ObservableProperty] private Grid? _selectedEntryGrid;
+    [ObservableProperty] private Grid? _selectedTraverseGrid;
     [ObservableProperty] private HostTemplate? _selectedHost;
     [ObservableProperty] private MatrixScenario? _selectedScenario;
     [ObservableProperty] private string _status = "Not connected.";
-
-    [ObservableProperty] private string _entryLtgName = "Seattle LTG";
-    [ObservableProperty] private SystemColor _entryLtgColor = SystemColor.Green;
-    [ObservableProperty] private int _entryLtgRating = 4;
-
-    [ObservableProperty] private string _traverseGridName = "UCAS RTG";
-    [ObservableProperty] private GridScope _traverseGridScope = GridScope.Rtg;
-    [ObservableProperty] private SystemColor _traverseGridColor = SystemColor.Orange;
-    [ObservableProperty] private int _traverseGridRating = 7;
+    [ObservableProperty] private SystemColor _generatedHostColor = SystemColor.Green;
+    [ObservableProperty] private HostGenerator.Archetype _generatedHostArchetype = HostGenerator.Archetype.General;
 
     [ObservableProperty] private bool _isJackedIn;
 
@@ -104,13 +111,13 @@ public partial class ConnectTabViewModel : ViewModelBase
             return;
         }
 
-        var entryGrid = new Grid
+        var entryGrid = SelectedEntryGrid ?? new Grid
         {
             Id = Interlocked.Increment(ref _nextGridId),
-            Name = EntryLtgName,
+            Name = "Seattle LTG",
             Scope = GridScope.Ltg,
-            Color = EntryLtgColor,
-            SecurityRating = EntryLtgRating,
+            Color = SystemColor.Green,
+            SecurityRating = 4,
         };
         var jackpoint = new Jackpoint
         {
@@ -141,14 +148,12 @@ public partial class ConnectTabViewModel : ViewModelBase
     {
         try
         {
-            var grid = new Grid
+            var grid = SelectedTraverseGrid;
+            if (grid is null)
             {
-                Id = Interlocked.Increment(ref _nextGridId),
-                Name = TraverseGridName,
-                Scope = TraverseGridScope,
-                Color = TraverseGridColor,
-                SecurityRating = TraverseGridRating,
-            };
+                Status = "Pick a target grid to traverse.";
+                return;
+            }
 
             var kind = grid.Scope switch
             {
@@ -233,14 +238,15 @@ public partial class ConnectTabViewModel : ViewModelBase
 
         try { _session.LogOff(); } catch (InvalidOperationException) { }
 
-        var entryGrid = new Grid
-        {
-            Id = Interlocked.Increment(ref _nextGridId),
-            Name = scenario.EntryLtgName,
-            Scope = GridScope.Ltg,
-            Color = scenario.EntryLtgColor,
-            SecurityRating = scenario.EntryLtgRating,
-        };
+        var entryGrid = _grids.GetByName(scenario.EntryLtgName)
+            ?? new Grid
+            {
+                Id = Interlocked.Increment(ref _nextGridId),
+                Name = scenario.EntryLtgName,
+                Scope = GridScope.Ltg,
+                Color = scenario.EntryLtgColor,
+                SecurityRating = scenario.EntryLtgRating,
+            };
         var jackpoint = new Jackpoint
         {
             Id = Interlocked.Increment(ref _nextGridId),
@@ -253,9 +259,7 @@ public partial class ConnectTabViewModel : ViewModelBase
         _session.StartSession(decker, jackpoint);
         _session.LogOntoHost(scenario.Host);
 
-        EntryLtgName = scenario.EntryLtgName;
-        EntryLtgColor = scenario.EntryLtgColor;
-        EntryLtgRating = scenario.EntryLtgRating;
+        SelectedEntryGrid = _grids.GetByName(scenario.EntryLtgName) ?? EntryGridOptions.FirstOrDefault();
         IsJackedIn = true;
         Status = $"Scenario loaded: {scenario.Name}.";
     }
@@ -303,6 +307,22 @@ public partial class ConnectTabViewModel : ViewModelBase
         {
             Status = "No active session.";
         }
+    }
+
+    [RelayCommand]
+    private void GenerateHost()
+    {
+        var random = new SeededRandomProvider(Environment.TickCount);
+        var host = HostGenerator.Generate(GeneratedHostColor, random, GeneratedHostArchetype);
+        var template = new HostTemplate
+        {
+            Id = host.Id,
+            Host = host,
+            Description = host.Description,
+        };
+        HostOptions.Add(template);
+        SelectedHost = template;
+        Status = $"Generated {host.Name} ({host.Color}-{host.SecurityRating}).";
     }
 
     /// <summary>

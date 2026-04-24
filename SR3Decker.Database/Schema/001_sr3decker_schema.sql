@@ -81,3 +81,12 @@ CREATE TABLE IF NOT EXISTS scenarios (
     default_jackpoint_type TEXT NOT NULL,
     default_jackpoint_value INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS grids (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE,
+    scope TEXT NOT NULL,
+    color TEXT NOT NULL,
+    security_rating INTEGER NOT NULL,
+    connection_type TEXT DEFAULT 'Wirecom'
+);

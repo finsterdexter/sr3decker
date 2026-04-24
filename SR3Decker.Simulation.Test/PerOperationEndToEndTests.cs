@@ -1,8 +1,13 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using SR3Decker.Data.Hosts;
 using SR3Decker.Data.Ic;
 using SR3Decker.Data.Operations;
 using SR3Decker.Data.Paydata;
 using SR3Decker.Data.Programs;
+using SR3Decker.Database;
+using SR3Decker.Database.Connection;
+using SR3Decker.Database.Operations;
 using SR3Decker.Simulation.Dice;
 using SR3Decker.Simulation.Operations;
 using SR3Decker.Simulation.Operations.Resolvers;
@@ -14,6 +19,8 @@ namespace SR3Decker.Simulation.Test;
 /// End-to-end coverage: every <see cref="SystemOperationKind"/> runs against a canned session with
 /// pre-rolled Matrix + System test results (so outcomes are fully deterministic and don't depend on
 /// RNG tuning). Each test asserts the concrete tally / DF / IC / knowledge deltas the plan calls for.
+///
+/// Uses the real sidecar DB for <see cref="SystemOperationSpec"/> data so tests never drift from seed.
 /// </summary>
 public sealed class PerOperationEndToEndTests
 {
@@ -30,12 +37,19 @@ public sealed class PerOperationEndToEndTests
         SystemOperationKind.PayOffPaydata, // unopposed Computer skill test
     };
 
-    /// <summary>Operations that have a non-zero TallyModifier baked into the seeded sidecar row.</summary>
-    private static readonly Dictionary<SystemOperationKind, int> ExpectedTallyModifier = new()
+    private static readonly Lazy<SystemOperationRepository> _operations = new(() =>
     {
-        [SystemOperationKind.CrashHost] = 2,
-        [SystemOperationKind.Infect] = 1,
-    };
+        var services = new ServiceCollection();
+        services.Configure<DatabaseOptions>(o =>
+        {
+            var baseDir = AppContext.BaseDirectory;
+            o.Sr3GenDatabasePath = Path.Combine(baseDir, "data", "data_6d7b26801.db");
+            o.Sr3DeckerDatabasePath = Path.Combine(baseDir, "data", "sr3decker.db");
+        });
+        services.AddSr3DeckerDatabase();
+        var sp = services.BuildServiceProvider();
+        return sp.GetRequiredService<SystemOperationRepository>();
+    });
 
     // ----- Success paths: force decker to beat the host -----
 
@@ -59,7 +73,8 @@ public sealed class PerOperationEndToEndTests
         var result = resolver.Resolve(context);
 
         Assert.True(result.Succeeded, $"{kind} should succeed with 5 vs 0 pre-rolled successes.");
-        var expectedDelta = ExpectedTallyModifier.GetValueOrDefault(kind);
+        var spec = _operations.Value.GetByKind(kind);
+        var expectedDelta = spec?.TallyModifier ?? 0;
         Assert.Equal(expectedDelta, result.TallyDelta);
     }
 
@@ -436,44 +451,12 @@ public sealed class PerOperationEndToEndTests
         };
     }
 
-    private static SystemOperationSpec BuildSpec(SystemOperationKind kind) => new()
+    private static SystemOperationSpec BuildSpec(SystemOperationKind kind)
     {
-        Kind = kind,
-        DisplayName = kind.ToString(),
-        TargetSubsystem = DefaultTargetSubsystem(kind),
-        Category = TestCategory.Interrogation,
-        TallyModifier = ExpectedTallyModifier.GetValueOrDefault(kind),
-    };
-
-    private static Subsystem? DefaultTargetSubsystem(SystemOperationKind kind) => kind switch
-    {
-        // Ops whose tn_formula references MPCP or LTG/RTG/PLTG/grid rating → null subsystem.
-        SystemOperationKind.LogonToLtg or SystemOperationKind.LogonToRtg or SystemOperationKind.LogonToPltg
-            or SystemOperationKind.LocateHost
-            or SystemOperationKind.MakeComcall or SystemOperationKind.TapComcall
-            or SystemOperationKind.AlterIcon or SystemOperationKind.RedirectDatatrail
-            or SystemOperationKind.RelocateTrace or SystemOperationKind.TraceMxpAddress
-            or SystemOperationKind.Triangulate or SystemOperationKind.SpoofJackpoint
-            or SystemOperationKind.GracefulLogoff or SystemOperationKind.JackOut
-            or SystemOperationKind.NullOperation or SystemOperationKind.SwapMemory
-            or SystemOperationKind.PayOffPaydata => null,
-        SystemOperationKind.LogonToHost or SystemOperationKind.ValidateAccount
-            or SystemOperationKind.InvalidateAccount or SystemOperationKind.EncryptAccess
-            or SystemOperationKind.DecryptAccess => Subsystem.Access,
-        SystemOperationKind.AbortHostShutdown or SystemOperationKind.BlockSystemOperation
-            or SystemOperationKind.CrashApplication or SystemOperationKind.CrashHost
-            or SystemOperationKind.FreezeVanishingSan or SystemOperationKind.RestrictIcon => Subsystem.Control,
-        SystemOperationKind.DownloadFile or SystemOperationKind.UploadFile
-            or SystemOperationKind.EditFile or SystemOperationKind.ReadFile
-            or SystemOperationKind.TransferData or SystemOperationKind.DisarmDataBomb
-            or SystemOperationKind.Disinfect or SystemOperationKind.EncryptFile
-            or SystemOperationKind.DecryptFile or SystemOperationKind.Infect => Subsystem.Files,
-        SystemOperationKind.ControlSlave or SystemOperationKind.DecryptSlave
-            or SystemOperationKind.EditSlave
-            or SystemOperationKind.MonitorSlave or SystemOperationKind.InterceptData
-            or SystemOperationKind.SendData or SystemOperationKind.EncryptSlave => Subsystem.Slave,
-        _ => Subsystem.Index, // Analyze*, Locate*, DumpLog, ScanIcon, Decoy, AnalyzeOperation
-    };
+        var spec = _operations.Value.GetByKind(kind)
+            ?? throw new InvalidOperationException($"Operation {kind} not seeded in sidecar DB.");
+        return spec;
+    }
 
     private static RollResult FakeRoll(int successes, int failures, int targetNumber)
     {

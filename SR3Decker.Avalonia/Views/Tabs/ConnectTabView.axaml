@@ -106,11 +106,21 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="Entry LTG" Classes="micro-label" VerticalAlignment="Center"/>
-                        <TextBox Text="{Binding EntryLtgName}" Width="200"/>
-                        <ComboBox ItemsSource="{Binding SystemColors}"
-                                  SelectedItem="{Binding EntryLtgColor}" Width="120"/>
-                        <NumericUpDown Value="{Binding EntryLtgRating}"
-                                       Minimum="1" Maximum="15" Width="90"/>
+                        <ComboBox ItemsSource="{Binding EntryGridOptions}"
+                                  SelectedItem="{Binding SelectedEntryGrid}"
+                                  Width="320">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Name}"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding Color}"/>
+                                        <Run Text="-"/>
+                                        <Run Text="{Binding SecurityRating}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                     <Button Content="Jack In" Command="{Binding JackInCommand}"
                             Background="{StaticResource AccentCyberBrush}"/>
@@ -126,13 +136,21 @@
                     <TextBlock Text="2. Traverse (optional)" Classes="section-header"/>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="Target grid" Classes="micro-label" VerticalAlignment="Center"/>
-                        <TextBox Text="{Binding TraverseGridName}" Width="200"/>
-                        <ComboBox ItemsSource="{Binding GridScopes}"
-                                  SelectedItem="{Binding TraverseGridScope}" Width="100"/>
-                        <ComboBox ItemsSource="{Binding SystemColors}"
-                                  SelectedItem="{Binding TraverseGridColor}" Width="120"/>
-                        <NumericUpDown Value="{Binding TraverseGridRating}"
-                                       Minimum="1" Maximum="15" Width="90"/>
+                        <ComboBox ItemsSource="{Binding GridOptions}"
+                                  SelectedItem="{Binding SelectedTraverseGrid}"
+                                  Width="320">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Name}"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding Color}"/>
+                                        <Run Text="-"/>
+                                        <Run Text="{Binding SecurityRating}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                     <Button Content="Traverse" Command="{Binding TraverseCommand}"/>
                 </StackPanel>
@@ -160,6 +178,14 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Generate" Classes="micro-label" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding SystemColors}"
+                                  SelectedItem="{Binding GeneratedHostColor}" Width="120"/>
+                        <ComboBox ItemsSource="{Binding HostArchetypeOptions}"
+                                  SelectedItem="{Binding GeneratedHostArchetype}" Width="140"/>
+                        <Button Content="Generate Host" Command="{Binding GenerateHostCommand}"/>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button Content="Log On" Command="{Binding LogOnCommand}"
                                 Background="{StaticResource AccentCyberBrush}"/>
