@@ -64,6 +64,10 @@ public partial class DeckerTabViewModel : ViewModelBase
     [ObservableProperty] private int _selectedProgramRating = 5;
     [ObservableProperty] private string? _importStatus;
 
+    public string MemorySummary => SelectedCyberdeck is null
+        ? "Pick a cyberdeck to see memory usage."
+        : $"Active Memory: {LoadedPrograms.Sum(p => p.SizeMp)} / {SelectedCyberdeck.ActiveMemory} Mp";
+
     public int HackingPool => ComputerSkill + Intelligence;
     public int PersonaMaxRating => SelectedCyberdeck?.Mpcp ?? 12;
 
@@ -98,19 +102,44 @@ public partial class DeckerTabViewModel : ViewModelBase
     public void AddProgram()
     {
         if (string.IsNullOrWhiteSpace(SelectedProgramName)) return;
-        if (SelectedCyberdeck is null) return;
+        if (SelectedCyberdeck is null)
+        {
+            ImportStatus = "Pick a cyberdeck first.";
+            return;
+        }
 
         var program = _programs.GetByNameAndRating(SelectedProgramName, SelectedProgramRating);
-        if (program is null) return;
-        if (LoadedPrograms.Any(p => p.Name == program.Name && p.Rating == program.Rating)) return;
+        if (program is null)
+        {
+            ImportStatus = $"Program '{SelectedProgramName}' rating {SelectedProgramRating} not found.";
+            return;
+        }
+        if (LoadedPrograms.Any(p => p.Name == program.Name && p.Rating == program.Rating))
+        {
+            ImportStatus = $"{program.Name} r{program.Rating} is already loaded.";
+            return;
+        }
 
         var used = LoadedPrograms.Sum(p => p.SizeMp);
-        if (used + program.SizeMp > SelectedCyberdeck.ActiveMemory) return;
+        if (used + program.SizeMp > SelectedCyberdeck.ActiveMemory)
+        {
+            ImportStatus = $"Not enough Active Memory — {program.SizeMp} Mp needed, {SelectedCyberdeck.ActiveMemory - used} Mp free.";
+            return;
+        }
 
         LoadedPrograms.Add(program);
+        ImportStatus = $"Loaded {program.Name} r{program.Rating} ({program.SizeMp} Mp). Active: {used + program.SizeMp}/{SelectedCyberdeck.ActiveMemory} Mp.";
     }
 
-    public void RemoveProgram(Program program) => LoadedPrograms.Remove(program);
+    public void RemoveProgram(Program program)
+    {
+        LoadedPrograms.Remove(program);
+        if (SelectedCyberdeck is not null)
+        {
+            var used = LoadedPrograms.Sum(p => p.SizeMp);
+            ImportStatus = $"Unloaded {program.Name} r{program.Rating}. Active: {used}/{SelectedCyberdeck.ActiveMemory} Mp.";
+        }
+    }
 
     [RelayCommand]
     public async Task ImportFromSr3GenAsync(string? filePath)

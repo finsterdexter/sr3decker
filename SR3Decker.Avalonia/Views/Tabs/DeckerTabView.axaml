@@ -126,7 +126,7 @@
                                 <Border BorderBrush="{StaticResource BorderSubtleBrush}"
                                         BorderThickness="0,0,0,1"
                                         Padding="4">
-                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
                                         <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Rating}"
                                                    Classes="stat-value"
@@ -137,11 +137,20 @@
                                         <TextBlock Grid.Column="3" Text="{Binding SizeMp, StringFormat={}{0} Mp}"
                                                    Classes="micro-label"
                                                    Margin="8,0" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="4" Content="×"
+                                                Classes="small-icon"
+                                                Click="OnRemoveProgramClicked"
+                                                Tag="{Binding}"
+                                                Margin="4,0,0,0"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <TextBlock Text="{Binding MemorySummary}"
+                               Classes="body-sm"
+                               Foreground="{StaticResource InkSecondaryBrush}"/>
                 </StackPanel>
             </Border>
 

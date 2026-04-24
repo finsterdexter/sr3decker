@@ -18,4 +18,12 @@ public partial class DeckerTabView : UserControl
             vm.AddProgram();
         }
     }
+
+    private void OnRemoveProgramClicked(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: SR3Decker.Data.Programs.Program program } && DataContext is DeckerTabViewModel vm)
+        {
+            vm.RemoveProgram(program);
+        }
+    }
 }

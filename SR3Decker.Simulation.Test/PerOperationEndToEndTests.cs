@@ -31,9 +31,6 @@ public sealed class PerOperationEndToEndTests
         SystemOperationKind.SwapMemory,
         SystemOperationKind.GracefulLogoff,
         SystemOperationKind.JackOut,
-        SystemOperationKind.LogonToLtg, // rolls its own matrix test but no opposed system test
-        SystemOperationKind.LogonToRtg,
-        SystemOperationKind.LogonToPltg,
         SystemOperationKind.PayOffPaydata, // unopposed Computer skill test
     };
 

@@ -4,7 +4,11 @@ using SR3Decker.Simulation.Tests;
 
 namespace SR3Decker.Simulation.Operations.Resolvers;
 
-/// <summary>Log On to PLTG (SR3 core p.218). TN = PLTG rating; no opposed subsystem test.</summary>
+/// <summary>
+/// Log On to PLTG (SR3 core p.218). Decker rolls Matrix Test vs PLTG rating;
+/// PLTG rolls opposed System Test vs decker's Detection Factor. Net PLTG
+/// successes accrue to the grid's security tally.
+/// </summary>
 public sealed class LogonToPltgResolver : OperationResolverBase
 {
     public LogonToPltgResolver(MatrixTestRunner tests) : base(tests) { }
@@ -24,7 +28,7 @@ public sealed class LogonToPltgResolver : OperationResolverBase
             utilityRating = context.Session.Decker.ComputerSkill;
         }
 
-        var matrixRoll = Tests.RollMatrixTest(new MatrixTestRequest
+        var matrixRoll = context.PrerolledMatrixRoll ?? Tests.RollMatrixTest(new MatrixTestRequest
         {
             ProgramRating = utilityRating,
             TargetNumber = tn,
@@ -32,15 +36,30 @@ public sealed class LogonToPltgResolver : OperationResolverBase
             Label = $"PLTG logon (TN {tn})",
         });
 
+        // Opposed System Test — the PLTG rolls its rating vs the decker's DF.
+        var gridRating = context.TargetGrid?.SecurityRating
+            ?? context.Session.CurrentGrid?.SecurityRating
+            ?? 4;
+        var systemRoll = context.PrerolledSystemRoll ?? Tests.RollSystemTest(new SystemTestRequest
+        {
+            HostSecurityRating = gridRating,
+            DeckerDetectionFactor = Math.Max(2, context.Session.DetectionFactor),
+            Label = $"PLTG system test vs DF {context.Session.DetectionFactor}",
+        });
+
+        var tallyDelta = Math.Max(0, systemRoll.Successes - matrixRoll.Successes);
+        var succeeded = matrixRoll.Successes > systemRoll.Successes;
+
         return new OperationResult
         {
-            Succeeded = matrixRoll.Successes > 0,
-            Summary = matrixRoll.Successes > 0
-                ? $"Logged on to PLTG ({matrixRoll.Successes} successes)."
-                : "Failed to log on to PLTG.",
+            Succeeded = succeeded,
+            Summary = succeeded
+                ? $"Logged on to PLTG ({matrixRoll.Successes} vs {systemRoll.Successes})."
+                : $"Failed to log on to PLTG ({systemRoll.Successes} vs {matrixRoll.Successes}).",
             MatrixRoll = matrixRoll,
-            TallyDelta = 0,
-            LogLevel = matrixRoll.Successes > 0 ? LogLevel.Success : LogLevel.Warning,
+            SystemRoll = systemRoll,
+            TallyDelta = tallyDelta,
+            LogLevel = succeeded ? LogLevel.Success : LogLevel.Failure,
         };
     }
 }
