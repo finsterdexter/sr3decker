@@ -7,7 +7,7 @@ namespace SR3Decker.Data.Session;
 public sealed class ConditionMonitor
 {
     public int BoxesFilled { get; set; }
-    public int TrackSize { get; init; } = 10;
+    public int TrackSize { get; set; } = 10;
 
     public bool IsIncapacitated => BoxesFilled >= TrackSize;
     public bool IsOverflowed => BoxesFilled > TrackSize;

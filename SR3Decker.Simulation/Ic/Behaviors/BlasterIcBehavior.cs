@@ -13,7 +13,7 @@ public sealed class BlasterIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} blaster attack");
-        var damage = roll.Successes;
+        var damage = ResolveDamage(ic, roll.Successes);
         if (damage > 0)
         {
             session.DeckPhysical.BoxesFilled += damage;
@@ -21,7 +21,7 @@ public sealed class BlasterIcBehavior : IcBehaviorBase
         return new IcActionResult
         {
             Summary = damage > 0
-                ? $"Blaster IC melts {damage} deck boxes."
+                ? $"Blaster IC melts {damage} deck boxes ({ic.Definition.DamageCode})."
                 : "Blaster IC misses.",
             Roll = roll,
             DeckDamageDealt = damage,

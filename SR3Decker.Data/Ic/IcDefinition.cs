@@ -1,4 +1,5 @@
 using SR3Decker.Data.Books;
+using SR3Decker.Data.Combat;
 
 namespace SR3Decker.Data.Ic;
 
@@ -11,7 +12,7 @@ public sealed record IcDefinition
     public required string DisplayName { get; init; }
     public required bool IsProactive { get; init; }
     public bool IsHardened { get; init; }
-    public string? DamageCode { get; init; }
+    public DamageCode? DamageCode { get; init; }
     public BookReference? Source { get; init; }
     public string? Description { get; init; }
 }

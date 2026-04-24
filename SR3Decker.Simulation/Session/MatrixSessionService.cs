@@ -159,6 +159,7 @@ public sealed class MatrixSessionService : IMatrixSessionService
             },
             Rating = rating,
         };
+        ic.ConditionMonitor.TrackSize = ic.Rating;
         session.ActiveIc.Add(ic);
         Log(LogLevel.Warning, $"GM: injected {type} r{rating}.");
         MaybeStartCombat();

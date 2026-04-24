@@ -82,15 +82,20 @@ internal static class TestFixtures
         return session;
     }
 
-    public static IcInstance BuildIc(IcType type, int rating = 4, IcClass icClass = IcClass.White) => new()
+    public static IcInstance BuildIc(IcType type, int rating = 4, IcClass icClass = IcClass.White)
     {
-        Definition = new IcDefinition
+        var ic = new IcInstance
         {
-            Type = type,
-            Class = icClass,
-            DisplayName = type.ToString(),
-            IsProactive = false,
-        },
-        Rating = rating,
-    };
+            Definition = new IcDefinition
+            {
+                Type = type,
+                Class = icClass,
+                DisplayName = type.ToString(),
+                IsProactive = false,
+            },
+            Rating = rating,
+        };
+        ic.ConditionMonitor.TrackSize = rating;
+        return ic;
+    }
 }

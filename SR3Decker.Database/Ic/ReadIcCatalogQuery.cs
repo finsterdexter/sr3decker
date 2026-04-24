@@ -39,6 +39,7 @@ public sealed class ReadIcCatalogQueryHandler
                 Class = icClass,
                 DisplayName = displayName,
                 IsProactive = IsProactiveByDefault(type),
+                DamageCode = DefaultDamageCode(type),
                 Source = BookReferenceParser.TryParse(row.book_page),
             });
         }
@@ -99,6 +100,17 @@ public sealed class ReadIcCatalogQueryHandler
             or IcType.Psychotropic or IcType.NonLethalBlack
             or IcType.TarPit or IcType.Crippler => true,
         _ => false,
+    };
+
+    internal static Data.Combat.DamageCode? DefaultDamageCode(IcType type) => type switch
+    {
+        IcType.Killer => Data.Combat.DamageCode.Medium,
+        IcType.Blaster => Data.Combat.DamageCode.Medium,
+        IcType.Sparky => Data.Combat.DamageCode.Serious,
+        IcType.Ripper => Data.Combat.DamageCode.Serious,
+        IcType.NonLethalBlack => Data.Combat.DamageCode.Serious,
+        IcType.Psychotropic => Data.Combat.DamageCode.Deadly,
+        _ => null,
     };
 
     private sealed class IcRow

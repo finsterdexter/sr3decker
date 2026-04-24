@@ -15,20 +15,21 @@ public sealed class SparkyIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} sparky surge");
-        var damage = roll.Successes;
+        var damage = ResolveDamage(ic, roll.Successes);
+        var stun = damage / 2;
         if (damage > 0)
         {
             session.DeckPhysical.BoxesFilled += damage;
-            session.PersonaStun.BoxesFilled += damage / 2;
+            session.PersonaStun.BoxesFilled += stun;
         }
         return new IcActionResult
         {
             Summary = damage > 0
-                ? $"Sparky IC: {damage} deck damage + {damage / 2} stun."
+                ? $"Sparky IC: {damage} deck damage + {stun} stun ({ic.Definition.DamageCode})."
                 : "Sparky IC fails to spike through.",
             Roll = roll,
             DeckDamageDealt = damage,
-            StunDamageDealt = damage / 2,
+            StunDamageDealt = stun,
             TallyDelta = damage,
             LogLevel = damage > 0 ? LogLevel.Critical : LogLevel.Info,
         };

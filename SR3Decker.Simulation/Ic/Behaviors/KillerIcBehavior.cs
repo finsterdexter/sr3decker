@@ -13,7 +13,7 @@ public sealed class KillerIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} strikes");
-        var damage = roll.Successes;
+        var damage = ResolveDamage(ic, roll.Successes);
         if (damage > 0)
         {
             session.PersonaStun.BoxesFilled += damage;
@@ -21,7 +21,7 @@ public sealed class KillerIcBehavior : IcBehaviorBase
         return new IcActionResult
         {
             Summary = damage > 0
-                ? $"Killer IC deals {damage} stun."
+                ? $"Killer IC deals {damage} stun ({ic.Definition.DamageCode})."
                 : "Killer IC swings wide.",
             Roll = roll,
             StunDamageDealt = damage,

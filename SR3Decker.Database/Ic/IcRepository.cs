@@ -39,6 +39,7 @@ public sealed class IcRepository
                 Class = ClassifyByType(type),
                 DisplayName = type.ToString(),
                 IsProactive = IsProactiveByDefault(type),
+                DamageCode = ReadIcCatalogQueryHandler.DefaultDamageCode(type),
                 Description = $"Synthetic — no sr3gen catalog row for {type}.",
             });
         }

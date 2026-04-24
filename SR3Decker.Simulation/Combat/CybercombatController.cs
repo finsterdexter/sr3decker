@@ -106,8 +106,8 @@ public sealed class CybercombatController
         var damage = Math.Max(0, attackRoll.Successes - defenseRoll.Successes);
         if (damage > 0)
         {
-            target.ConditionMonitor += damage;
-            if (target.ConditionMonitor >= 10) target.Crashed = true;
+            target.ConditionMonitor.BoxesFilled += damage;
+            if (target.ConditionMonitor.IsIncapacitated) target.Crashed = true;
         }
 
         return new CombatAttackResult

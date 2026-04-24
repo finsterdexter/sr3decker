@@ -102,12 +102,14 @@ public sealed class PerOperationEndToEndTests
     // ----- Specialized delta assertions for ops with side effects -----
 
     [Fact]
-    public void AnalyzeHost_Success_Flips_HostRatingKnown()
+    public void AnalyzeHost_Success_Reveals_Info_By_Threshold()
     {
         var session = TestFixtures.BuildSession(TestFixtures.BuildHost(SystemColor.Green, 5));
         var registry = BuildRegistry();
         var host = session.CurrentHost!;
-        Assert.False(session.KnowledgeFor(host.Id).HostRatingKnown);
+        var knowledge = session.KnowledgeFor(host.Id);
+        Assert.False(knowledge.HostColorKnown);
+        Assert.False(knowledge.HostSecurityRatingKnown);
 
         var resolver = registry.Resolve(SystemOperationKind.AnalyzeHost);
         var context = BuildContext(session, SystemOperationKind.AnalyzeHost,
@@ -115,7 +117,9 @@ public sealed class PerOperationEndToEndTests
         var result = resolver.Resolve(context);
 
         Assert.True(result.Succeeded);
-        Assert.True(session.KnowledgeFor(host.Id).HostRatingKnown);
+        Assert.True(knowledge.HostColorKnown);
+        Assert.True(knowledge.HostSecurityRatingKnown);
+        Assert.False(knowledge.HostSecurityCodeKnown);
     }
 
     [Fact]
@@ -130,7 +134,10 @@ public sealed class PerOperationEndToEndTests
         var result = resolver.Resolve(context);
 
         Assert.True(result.Succeeded);
-        Assert.True(session.KnowledgeFor(session.CurrentHost!.Id).IsSubsystemRevealed(Subsystem.Index));
+        var knowledge = session.KnowledgeFor(session.CurrentHost!.Id);
+        Assert.True(knowledge.IsSubsystemTypeRevealed(Subsystem.Index));
+        Assert.True(knowledge.IsSubsystemRatingRevealed(Subsystem.Index));
+        Assert.False(knowledge.IsSubsystemCodeRevealed(Subsystem.Index));
     }
 
     [Fact]

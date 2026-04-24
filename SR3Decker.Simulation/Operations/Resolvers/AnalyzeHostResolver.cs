@@ -14,7 +14,12 @@ public sealed class AnalyzeHostResolver : OperationResolverBase
         var result = ResolveGeneric(context);
         if (result.Succeeded && context.Host is { } host)
         {
-            context.Session.KnowledgeFor(host.Id).HostRatingKnown = true;
+            var successes = result.MatrixRoll?.Successes ?? 0;
+            var knowledge = context.Session.KnowledgeFor(host.Id);
+            if (successes >= 1) knowledge.HostColorKnown = true;
+            if (successes >= 3) knowledge.HostSecurityRatingKnown = true;
+            if (successes >= 5) knowledge.HostSecurityCodeKnown = true;
+            if (successes >= 7) knowledge.HostAllInfoKnown = true;
         }
         return result;
     }

@@ -216,22 +216,28 @@ public partial class HostTabViewModel : ViewModelBase
             var knowledge = session.KnowledgeFor(host.Id);
             knowledge.GmOverride = _settings.GmMode;
 
-            HostSummary = knowledge.HostRatingKnown || knowledge.GmOverride
+            HostSummary = knowledge.IsHostAllInfoKnown || knowledge.IsHostSecurityRatingKnown
                 ? $"{host.Name} — {host.Color}-{host.SecurityRating}"
-                : $"{host.Name} — [unknown rating]";
+                : knowledge.IsHostColorKnown
+                    ? $"{host.Name} — {host.Color} [unknown rating]"
+                    : $"{host.Name} — [unknown]";
             CurrentTally = $"Tally: {session.CurrentTally}";
             DetectionFactor = $"DF: {session.DetectionFactor}";
 
             SubsystemReadouts.Clear();
             foreach (var sub in host.Subsystems)
             {
+                var typeKnown = knowledge.IsSubsystemTypeRevealed(sub.Subsystem);
+                var ratingKnown = knowledge.IsSubsystemRatingRevealed(sub.Subsystem);
                 SubsystemReadouts.Add(new SubsystemReadout
                 {
                     Subsystem = sub.Subsystem,
-                    Display = knowledge.IsSubsystemRevealed(sub.Subsystem)
+                    Display = ratingKnown
                         ? $"{sub.Subsystem} {sub.Color}-{sub.Rating}"
-                        : $"{sub.Subsystem} [?]",
-                    Revealed = knowledge.IsSubsystemRevealed(sub.Subsystem),
+                        : typeKnown
+                            ? $"{sub.Subsystem} [unknown rating]"
+                            : $"{sub.Subsystem} [?]",
+                    Revealed = typeKnown,
                 });
             }
 

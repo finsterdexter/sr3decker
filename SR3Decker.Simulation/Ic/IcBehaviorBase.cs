@@ -1,5 +1,7 @@
+using SR3Decker.Data.Combat;
 using SR3Decker.Data.Ic;
 using SR3Decker.Data.Session;
+using SR3Decker.Simulation.Combat;
 using SR3Decker.Simulation.Dice;
 
 namespace SR3Decker.Simulation.Ic;
@@ -38,4 +40,11 @@ public abstract class IcBehaviorBase : IIcBehavior
             targetNumber: Math.Max(2, session.Decker.Cyberdeck.PersonaBod),
             baseDice: ic.Rating,
             label: label);
+
+    /// <summary>Resolves damage from a damage code and net successes, applying SR3 staging.</summary>
+    protected static int ResolveDamage(IcInstance ic, int netSuccesses)
+    {
+        var baseCode = ic.Definition.DamageCode ?? DamageCode.Medium;
+        return DamageResolver.ResolveBoxes(baseCode, netSuccesses);
+    }
 }

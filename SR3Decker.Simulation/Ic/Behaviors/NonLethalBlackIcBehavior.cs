@@ -15,7 +15,7 @@ public sealed class NonLethalBlackIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} subdues");
-        var damage = roll.Successes;
+        var damage = ResolveDamage(ic, roll.Successes);
         if (damage > 0)
         {
             session.PersonaStun.BoxesFilled += damage;
@@ -23,7 +23,7 @@ public sealed class NonLethalBlackIcBehavior : IcBehaviorBase
         return new IcActionResult
         {
             Summary = damage > 0
-                ? $"Non-lethal Black IC stuns for {damage} boxes."
+                ? $"Non-lethal Black IC stuns for {damage} boxes ({ic.Definition.DamageCode})."
                 : "Non-lethal Black IC misses.",
             Roll = roll,
             StunDamageDealt = damage,

@@ -49,6 +49,9 @@ public abstract class OperationResolverBase : IOperationResolver
             tn += UvHostEffects.MatrixTestPenalty(uvHost, context.Session.Decker);
         }
 
+        // Wound modifiers: +1 TN per 3 boxes on either persona stun or deck physical (SR3 core p.126).
+        tn += WoundModifier(context.Session.PersonaStun) + WoundModifier(context.Session.DeckPhysical);
+
         // If the dice dialog already resolved the Matrix Test for us, reuse it — avoids double rolls.
         var matrixRoll = context.PrerolledMatrixRoll ?? Tests.RollMatrixTest(new MatrixTestRequest
         {
@@ -96,4 +99,6 @@ public abstract class OperationResolverBase : IOperationResolver
         TallyDelta = 0,
         LogLevel = LogLevel.Warning,
     };
+
+    private static int WoundModifier(ConditionMonitor monitor) => monitor.BoxesFilled / 3;
 }

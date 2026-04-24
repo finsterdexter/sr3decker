@@ -16,20 +16,21 @@ public sealed class PsychotropicIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} psychotropic assault");
-        if (roll.Successes > 0)
+        var damage = ResolveDamage(ic, roll.Successes);
+        if (damage > 0)
         {
-            session.PersonaStun.BoxesFilled += roll.Successes;
+            session.PersonaStun.BoxesFilled += damage;
             session.ActiveOngoingOperations.Add($"Psychotropic conditioning (r{ic.Rating})");
         }
         return new IcActionResult
         {
-            Summary = roll.Successes > 0
-                ? $"Psychotropic IC strikes — {roll.Successes} stun + conditioning imprint."
+            Summary = damage > 0
+                ? $"Psychotropic IC strikes — {damage} stun + conditioning imprint ({ic.Definition.DamageCode})."
                 : "Psychotropic IC fails to breach.",
             Roll = roll,
-            StunDamageDealt = roll.Successes,
-            TallyDelta = roll.Successes,
-            LogLevel = roll.Successes > 0 ? LogLevel.Critical : LogLevel.Info,
+            StunDamageDealt = damage,
+            TallyDelta = damage,
+            LogLevel = damage > 0 ? LogLevel.Critical : LogLevel.Info,
         };
     }
 }

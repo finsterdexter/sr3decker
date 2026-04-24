@@ -49,11 +49,13 @@ public sealed class SecuritySheafRunner
                     IsProactive = IsProactive(icType),
                 };
                 definition = UvHostEffects.ForceProactiveIfUv(definition, host);
-                session.ActiveIc.Add(new IcInstance
+                var ic = new IcInstance
                 {
                     Definition = definition,
                     Rating = step.IcRating ?? 4,
-                });
+                };
+                ic.ConditionMonitor.TrackSize = ic.Rating;
+                session.ActiveIc.Add(ic);
                 break;
 
             case SheafAction.ResetHost:

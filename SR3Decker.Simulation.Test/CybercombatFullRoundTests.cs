@@ -117,7 +117,7 @@ public sealed class CybercombatFullRoundTests
             PersonaStun: session.PersonaStun.BoxesFilled,
             DeckPhysical: session.DeckPhysical.BoxesFilled,
             CurrentTally: session.CurrentTally,
-            IcConditionMonitor: probe.ConditionMonitor,
+            IcConditionMonitor: probe.ConditionMonitor.BoxesFilled,
             IcCrashed: probe.Crashed,
             CombatPoolRemaining: session.CombatPoolRemaining,
             InitiativeOrderAtRound2: round2Order);

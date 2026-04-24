@@ -17,7 +17,11 @@ public sealed class AnalyzeSubsystemResolver : OperationResolverBase
         var result = ResolveGeneric(context);
         if (result.Succeeded && context.Host is { } host && context.Spec.TargetSubsystem is { } sub)
         {
-            context.Session.KnowledgeFor(host.Id).RevealedSubsystems.Add(sub);
+            var successes = result.MatrixRoll?.Successes ?? 0;
+            var knowledge = context.Session.KnowledgeFor(host.Id);
+            knowledge.RevealedSubsystems.Add(sub);
+            if (successes >= 3) knowledge.RevealedSubsystemRatings.Add(sub);
+            if (successes >= 5) knowledge.RevealedSubsystemCodes.Add(sub);
         }
         return result;
     }

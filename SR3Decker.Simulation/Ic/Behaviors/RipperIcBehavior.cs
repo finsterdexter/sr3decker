@@ -13,7 +13,7 @@ public sealed class RipperIcBehavior : IcBehaviorBase
     public override IcActionResult ExecuteTurn(IcInstance ic, MatrixSession session)
     {
         var roll = RollAgainstPersonaBod(ic, session, $"{ic.Definition.DisplayName} rips");
-        var damage = roll.Successes;
+        var damage = ResolveDamage(ic, roll.Successes);
         if (damage > 0)
         {
             // Bleed through biofeedback filter — doubles up the stun rate.
@@ -22,7 +22,7 @@ public sealed class RipperIcBehavior : IcBehaviorBase
         return new IcActionResult
         {
             Summary = damage > 0
-                ? $"Ripper IC bypasses filter for {damage} stun."
+                ? $"Ripper IC bypasses filter for {damage} stun ({ic.Definition.DamageCode})."
                 : "Ripper IC misses.",
             Roll = roll,
             StunDamageDealt = damage,
