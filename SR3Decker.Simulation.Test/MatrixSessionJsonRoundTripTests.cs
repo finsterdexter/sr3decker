@@ -38,6 +38,39 @@ public sealed class MatrixSessionJsonRoundTripTests
         Assert.Equal(originalPathKinds, reloadedPathKinds);
 
         Assert.Equal(session.Decker.Name, reloaded.Decker.Name);
+        Assert.Equal(session.Decker.ComputerSkill, reloaded.Decker.ComputerSkill);
+        Assert.Equal(session.Decker.Intelligence, reloaded.Decker.Intelligence);
+        Assert.Equal(session.Decker.Reaction, reloaded.Decker.Reaction);
+        Assert.Equal(session.Decker.HackingPoolMax, reloaded.Decker.HackingPoolMax);
+        Assert.Equal(session.Decker.KarmaPoolMax, reloaded.Decker.KarmaPoolMax);
+        Assert.Equal(session.Decker.CombatPoolMax, reloaded.Decker.CombatPoolMax);
+
+        // Cyberdeck stats
+        Assert.Equal(session.Decker.Cyberdeck.Name, reloaded.Decker.Cyberdeck.Name);
+        Assert.Equal(session.Decker.Cyberdeck.Mpcp, reloaded.Decker.Cyberdeck.Mpcp);
+        Assert.Equal(session.Decker.Cyberdeck.Hardening, reloaded.Decker.Cyberdeck.Hardening);
+        Assert.Equal(session.Decker.Cyberdeck.ActiveMemory, reloaded.Decker.Cyberdeck.ActiveMemory);
+        Assert.Equal(session.Decker.Cyberdeck.StorageMemory, reloaded.Decker.Cyberdeck.StorageMemory);
+        Assert.Equal(session.Decker.Cyberdeck.IoSpeed, reloaded.Decker.Cyberdeck.IoSpeed);
+        Assert.Equal(session.Decker.Cyberdeck.ResponseIncrease, reloaded.Decker.Cyberdeck.ResponseIncrease);
+        Assert.Equal(session.Decker.Cyberdeck.IccmBiofeedbackFilter, reloaded.Decker.Cyberdeck.IccmBiofeedbackFilter);
+        Assert.Equal(session.Decker.Cyberdeck.PersonaBod, reloaded.Decker.Cyberdeck.PersonaBod);
+        Assert.Equal(session.Decker.Cyberdeck.PersonaEvasion, reloaded.Decker.Cyberdeck.PersonaEvasion);
+        Assert.Equal(session.Decker.Cyberdeck.PersonaMasking, reloaded.Decker.Cyberdeck.PersonaMasking);
+        Assert.Equal(session.Decker.Cyberdeck.PersonaSensor, reloaded.Decker.Cyberdeck.PersonaSensor);
+
+        // Loaded programs
+        Assert.Equal(session.Decker.LoadedPrograms.Count, reloaded.Decker.LoadedPrograms.Count);
+        for (var i = 0; i < session.Decker.LoadedPrograms.Count; i++)
+        {
+            var original = session.Decker.LoadedPrograms[i];
+            var restored = reloaded.Decker.LoadedPrograms[i];
+            Assert.Equal(original.Name, restored.Name);
+            Assert.Equal(original.Rating, restored.Rating);
+            Assert.Equal(original.Type, restored.Type);
+            Assert.Equal(original.SizeMp, restored.SizeMp);
+        }
+
         Assert.Equal(session.DetectionFactor, reloaded.DetectionFactor);
         Assert.Equal(session.RealWorldTraceProgress, reloaded.RealWorldTraceProgress);
         Assert.Equal(session.CurrentHost?.Id, reloaded.CurrentHost?.Id);

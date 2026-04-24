@@ -15,6 +15,7 @@ namespace SR3Decker.Simulation.Session;
 public interface IMatrixSessionService
 {
     MatrixSession Session { get; }
+    bool IsActive { get; }
     CybercombatController Combat { get; }
     event EventHandler? SessionChanged;
 

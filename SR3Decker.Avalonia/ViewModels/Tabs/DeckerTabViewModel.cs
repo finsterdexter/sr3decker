@@ -177,6 +177,36 @@ public partial class DeckerTabViewModel : ViewModelBase
             : $"Imported with warnings: {string.Join(" • ", result.Warnings)}";
     }
 
+    public void LoadFromDecker(Decker decker)
+    {
+        Name = decker.Name;
+        ComputerSkill = decker.ComputerSkill;
+        Intelligence = decker.Intelligence;
+        Reaction = decker.Reaction;
+
+        // Match the saved cyberdeck to a catalog entry by name + MPCP.
+        SelectedCyberdeck = Cyberdecks.FirstOrDefault(d =>
+            d.Name == decker.Cyberdeck.Name && d.Mpcp == decker.Cyberdeck.Mpcp)
+            ?? Cyberdecks.FirstOrDefault(d => d.Mpcp == decker.Cyberdeck.Mpcp)
+            ?? SelectedCyberdeck;
+
+        if (SelectedCyberdeck is not null)
+        {
+            PersonaBod = Math.Clamp(decker.Cyberdeck.PersonaBod, 1, SelectedCyberdeck.Mpcp);
+            PersonaEvasion = Math.Clamp(decker.Cyberdeck.PersonaEvasion, 1, SelectedCyberdeck.Mpcp);
+            PersonaMasking = Math.Clamp(decker.Cyberdeck.PersonaMasking, 1, SelectedCyberdeck.Mpcp);
+            PersonaSensor = Math.Clamp(decker.Cyberdeck.PersonaSensor, 1, SelectedCyberdeck.Mpcp);
+        }
+
+        LoadedPrograms.Clear();
+        foreach (var program in decker.LoadedPrograms)
+        {
+            LoadedPrograms.Add(program);
+        }
+
+        ImportStatus = $"Restored {decker.Name} ({decker.LoadedPrograms.Count} programs).";
+    }
+
     public Decker? BuildDecker()
     {
         if (SelectedCyberdeck is null) return null;

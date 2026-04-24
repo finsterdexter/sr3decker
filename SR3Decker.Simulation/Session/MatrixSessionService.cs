@@ -44,6 +44,8 @@ public sealed class MatrixSessionService : IMatrixSessionService
     public MatrixSession Session => _session
         ?? throw new InvalidOperationException("StartSession has not been called.");
 
+    public bool IsActive => _session is not null;
+
     public CybercombatController Combat => _combat;
 
     public event EventHandler? SessionChanged;

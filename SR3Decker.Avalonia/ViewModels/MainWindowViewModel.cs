@@ -2,7 +2,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SR3Decker.Avalonia.Services.Dialogs;
 using SR3Decker.Avalonia.Services.SessionPersistence;
+using SR3Decker.Data.Session;
 using SR3Decker.Simulation.Session;
+using SR3Decker.Simulation.Tests;
 
 namespace SR3Decker.Avalonia.ViewModels;
 
@@ -38,32 +40,52 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveSessionAsync()
     {
-        try
+        var path = _fileService.CurrentFilePath
+            ?? await _dialogs.PickSaveFileAsync("Save Matrix Session", "session.sr3matrix", ".sr3matrix");
+        if (path is null) return;
+        var session = GetSessionToSave();
+        if (session is null)
         {
-            var path = _fileService.CurrentFilePath
-                ?? await _dialogs.PickSaveFileAsync("Save Matrix Session", "session.sr3matrix", ".sr3matrix");
-            if (path is null) return;
-            await _fileService.SaveAsync(path, _session.Session);
+            await _dialogs.ShowMessageAsync("Save", "Nothing to save — finish the Decker tab first.");
+            return;
         }
-        catch (InvalidOperationException)
-        {
-            await _dialogs.ShowMessageAsync("Save", "No active session to save.");
-        }
+        await _fileService.SaveAsync(path, session);
     }
 
     [RelayCommand]
     private async Task SaveSessionAsAsync()
     {
-        try
+        var path = await _dialogs.PickSaveFileAsync("Save Matrix Session As...", "session.sr3matrix", ".sr3matrix");
+        if (path is null) return;
+        var session = GetSessionToSave();
+        if (session is null)
         {
-            var path = await _dialogs.PickSaveFileAsync("Save Matrix Session As...", "session.sr3matrix", ".sr3matrix");
-            if (path is null) return;
-            await _fileService.SaveAsync(path, _session.Session);
+            await _dialogs.ShowMessageAsync("Save", "Nothing to save — finish the Decker tab first.");
+            return;
         }
-        catch (InvalidOperationException)
+        await _fileService.SaveAsync(path, session);
+    }
+
+    /// <summary>
+    /// Returns the active session if one exists, otherwise builds a minimal session
+    /// from the current Decker tab configuration so decker loadouts can be saved
+    /// before jacking in.
+    /// </summary>
+    private MatrixSession? GetSessionToSave()
+    {
+        if (_session.IsActive) return _session.Session;
+
+        var decker = Shell.DeckerVm.BuildDecker();
+        if (decker is null) return null;
+
+        return new MatrixSession
         {
-            await _dialogs.ShowMessageAsync("Save", "No active session to save.");
-        }
+            Decker = decker,
+            HackingPoolRemaining = decker.HackingPoolMax,
+            CombatPoolRemaining = decker.CombatPoolMax,
+            KarmaPoolRemaining = decker.KarmaPoolMax,
+            DetectionFactor = DetectionFactor.Compute(decker, decker.LoadedPrograms),
+        };
     }
 
     [RelayCommand]
@@ -78,6 +100,14 @@ public partial class MainWindowViewModel : ViewModelBase
             return;
         }
         _session.RestoreSession(snapshot.Session);
+
+        // If the saved session had no active path (decker-config-only save),
+        // populate the Decker tab so the player can tweak before jacking in.
+        if (snapshot.Session.Path.Count == 0)
+        {
+            Shell.DeckerVm.LoadFromDecker(snapshot.Session.Decker);
+        }
+
         await _dialogs.ShowMessageAsync("Load", "Session restored from file.");
     }
 
