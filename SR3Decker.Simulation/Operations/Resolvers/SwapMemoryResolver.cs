@@ -22,14 +22,16 @@ public sealed class SwapMemoryResolver : OperationResolverBase
         }
 
         var deck = context.Session.Decker.Cyberdeck;
-        var fits = utility.SizeMp <= deck.ActiveMemory;
+        var used = context.Session.Decker.LoadedPrograms.Sum(p => p.SizeMp);
+        var free = deck.ActiveMemory - used;
+        var fits = utility.SizeMp <= free;
 
         return new OperationResult
         {
             Succeeded = fits,
             Summary = fits
-                ? $"Loaded {utility.Name} r{utility.Rating} into Active Memory."
-                : $"{utility.Name} r{utility.Rating} ({utility.SizeMp} Mp) won't fit in {deck.ActiveMemory} Mp of Active Memory.",
+                ? $"Loaded {utility.Name} r{utility.Rating} into Active Memory ({used + utility.SizeMp}/{deck.ActiveMemory} Mp)."
+                : $"{utility.Name} r{utility.Rating} ({utility.SizeMp} Mp) won't fit — only {free} Mp free.",
             TallyDelta = 0,
             LogLevel = fits ? LogLevel.Success : LogLevel.Warning,
         };

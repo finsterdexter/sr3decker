@@ -98,9 +98,15 @@ public partial class DeckerTabViewModel : ViewModelBase
     public void AddProgram()
     {
         if (string.IsNullOrWhiteSpace(SelectedProgramName)) return;
+        if (SelectedCyberdeck is null) return;
+
         var program = _programs.GetByNameAndRating(SelectedProgramName, SelectedProgramRating);
         if (program is null) return;
         if (LoadedPrograms.Any(p => p.Name == program.Name && p.Rating == program.Rating)) return;
+
+        var used = LoadedPrograms.Sum(p => p.SizeMp);
+        if (used + program.SizeMp > SelectedCyberdeck.ActiveMemory) return;
+
         LoadedPrograms.Add(program);
     }
 
