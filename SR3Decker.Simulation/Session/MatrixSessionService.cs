@@ -216,6 +216,7 @@ public sealed class MatrixSessionService : IMatrixSessionService
         }
 
         session.ActiveIc.RemoveAll(ic => ic.Crashed || ic.Definition.Class != IcClass.Black);
+        session.ActiveOngoingOperations.Clear();
         _combat.EndCombat();
         Log(LogLevel.Info, $"Logged off {host.Name}.");
         Raise();
@@ -318,6 +319,10 @@ public sealed class MatrixSessionService : IMatrixSessionService
     {
         if (_combat.State is null) StartCombat();
         var result = _combat.ResolveDeckerAttack(target, attackUtilityRating, combatPoolSpend);
+        if (target.Crashed)
+        {
+            Session.ActiveOngoingOperations.RemoveAll(s => s.Contains(target.Definition.DisplayName, StringComparison.OrdinalIgnoreCase));
+        }
         Session.CombatPoolRemaining = _combat.State?.CurrentActor?.CombatPoolRemaining ?? Session.CombatPoolRemaining;
         Log(result.LogLevel, result.Summary, result.AttackRoll?.ToSnapshot());
         if (Session.ActiveIc.All(ic => ic.Crashed))

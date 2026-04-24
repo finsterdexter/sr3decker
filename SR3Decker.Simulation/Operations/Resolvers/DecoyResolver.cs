@@ -15,6 +15,7 @@ public sealed class DecoyResolver : OperationResolverBase
         var result = ResolveGeneric(context);
         if (result.Succeeded)
         {
+            context.Session.ActiveOngoingOperations.Clear();
             context.Session.ActiveOngoingOperations.Add("Decoy");
         }
         return result;

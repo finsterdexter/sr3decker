@@ -16,6 +16,7 @@ public sealed class TraceMxpAddressResolver : OperationResolverBase
         if (result.Succeeded && result.MatrixRoll is { } roll)
         {
             context.Session.RealWorldTraceProgress += roll.Successes;
+            context.Session.ActiveOngoingOperations.Clear();
             context.Session.ActiveOngoingOperations.Add("Trace MXP Address");
         }
         return result;

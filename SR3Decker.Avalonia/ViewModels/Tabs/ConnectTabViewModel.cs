@@ -261,12 +261,43 @@ public partial class ConnectTabViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void LogOff()
+    private async Task LogOffAsync()
     {
         try
         {
+            var session = _session.Session;
+
+            // Attempt graceful logoff first — blocked if IC is active.
+            var graceful = _session.ExecuteOperation(new OperationRequest
+            {
+                Kind = SystemOperationKind.GracefulLogoff,
+                ActiveUtilities = session.Decker.LoadedPrograms.ToList(),
+            });
+
+            if (!graceful.Succeeded)
+            {
+                var confirm = await _dialogs.ConfirmAsync(
+                    "Jack Out?",
+                    "Active IC prevents graceful logoff. Jack out and risk dump shock?");
+                if (!confirm)
+                {
+                    Status = "Log off cancelled — IC still active.";
+                    return;
+                }
+
+                var jack = _session.ExecuteOperation(new OperationRequest
+                {
+                    Kind = SystemOperationKind.JackOut,
+                    ActiveUtilities = session.Decker.LoadedPrograms.ToList(),
+                });
+                Status = jack.Summary;
+            }
+            else
+            {
+                Status = graceful.Summary;
+            }
+
             _session.LogOff();
-            Status = "Logged off.";
         }
         catch (InvalidOperationException)
         {
