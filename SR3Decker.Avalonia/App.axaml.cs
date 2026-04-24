@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using SR3Decker.Avalonia.Services.Dialogs;
 using SR3Decker.Avalonia.Services.Rulebook;
+using SR3Decker.Data.Scenarios;
 using SR3Decker.Avalonia.Services.Scenarios;
 using SR3Decker.Avalonia.Services.SessionPersistence;
 using SR3Decker.Avalonia.Services.Sr3GenImport;

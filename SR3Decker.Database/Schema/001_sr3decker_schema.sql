@@ -68,3 +68,16 @@ CREATE TABLE IF NOT EXISTS system_colors (
     max_rating INTEGER NOT NULL,
     typical_use TEXT
 );
+
+CREATE TABLE IF NOT EXISTS scenarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
+    host_template_id INTEGER NOT NULL REFERENCES host_templates(id) ON DELETE CASCADE,
+    entry_ltg_name TEXT NOT NULL,
+    entry_ltg_color TEXT NOT NULL,
+    entry_ltg_rating INTEGER NOT NULL,
+    default_jackpoint_name TEXT NOT NULL,
+    default_jackpoint_type TEXT NOT NULL,
+    default_jackpoint_value INTEGER NOT NULL
+);

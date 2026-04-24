@@ -5,6 +5,7 @@ using SR3Decker.Data.Ic;
 using SR3Decker.Data.Session;
 using SR3Decker.Database.Operations;
 using SR3Decker.Simulation.Combat;
+using SR3Decker.Simulation.Dice;
 using SR3Decker.Simulation.Ic;
 using SR3Decker.Simulation.Operations;
 using SR3Decker.Simulation.Security;
@@ -22,6 +23,7 @@ public sealed class MatrixSessionService : IMatrixSessionService
     private readonly OperationRegistry _registry;
     private readonly SecuritySheafRunner _sheafRunner;
     private readonly CybercombatController _combat;
+    private readonly IRandomProvider _random;
 
     private MatrixSession? _session;
 
@@ -29,12 +31,14 @@ public sealed class MatrixSessionService : IMatrixSessionService
         SystemOperationRepository operations,
         OperationRegistry registry,
         SecuritySheafRunner sheafRunner,
-        CybercombatController combat)
+        CybercombatController combat,
+        IRandomProvider random)
     {
         _operations = operations;
         _registry = registry;
         _sheafRunner = sheafRunner;
         _combat = combat;
+        _random = random;
     }
 
     public MatrixSession Session => _session
@@ -113,6 +117,15 @@ public sealed class MatrixSessionService : IMatrixSessionService
     public void LogOntoHost(Host host)
     {
         var session = Session;
+
+        // If the host has no sheaf, generate one procedurally per SR3 rules.
+        if (host.Sheaf.Steps.Count == 0)
+        {
+            var generatedSheaf = SecuritySheafGenerator.Generate(host, _random);
+            host = host with { Sheaf = generatedSheaf };
+            Log(LogLevel.Info, $"Generated security sheaf for {host.Name} ({generatedSheaf.Steps.Count} steps).");
+        }
+
         session.Path.Add(new HostSegment(host) { EnteredAt = DateTimeOffset.Now });
         Log(LogLevel.Success, $"Logged on to {host.Name} ({host.Color}-{host.SecurityRating})");
         Raise();

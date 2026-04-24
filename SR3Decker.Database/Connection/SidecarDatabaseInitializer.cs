@@ -14,7 +14,7 @@ namespace SR3Decker.Database.Connection;
 public sealed class SidecarDatabaseInitializer
 {
     /// <summary>Current schema version — bump when a new migration is added.</summary>
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     private readonly DatabaseOptions _options;
 
@@ -68,6 +68,7 @@ public sealed class SidecarDatabaseInitializer
     {
         // Order matters only if foreign keys are enforced; we use IF EXISTS.
         connection.Execute("""
+            DROP TABLE IF EXISTS scenarios;
             DROP TABLE IF EXISTS sheaf_templates;
             DROP TABLE IF EXISTS host_templates;
             DROP TABLE IF EXISTS system_operations;

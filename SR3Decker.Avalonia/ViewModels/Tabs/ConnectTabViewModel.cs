@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SR3Decker.Avalonia.Services.Dialogs;
+using SR3Decker.Data.Scenarios;
 using SR3Decker.Avalonia.Services.Scenarios;
 using SR3Decker.Avalonia.ViewModels.Dialogs;
 using SR3Decker.Data.Grids;

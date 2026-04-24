@@ -14,19 +14,29 @@ VALUES
   ('AnalyzeIcon',       'Analyze Icon',          'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Identify another icon in the same node.'),
   ('AnalyzeSubsystem',  'Analyze Subsystem',     'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Reveal a single subsystem rating for a host.'),
   ('AnalyzeSecurity',   'Analyze Security',      'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Reveal the next step of the security sheaf (rough outline).'),
+  ('ControlSlave',      'Control Slave',         'Slave',   'Slave',            'Monitored',     NULL,        0, 'sr3', 214, 'Take control of a slaved device (camera, maglock, drone, etc.).'),
+  ('DecryptAccess',     'Decrypt Access',        'Access',  'Access',           'Interrogation', 'Decrypt',   0, 'sr3', 214, 'Defeat scramble IC on an access channel or SAN.'),
+  ('DecryptFile',       'Decrypt File',          'Files',   'Files',            'Interrogation', 'Decrypt',   0, 'sr3', 214, 'Defeat encryption on a file so it can be read or downloaded.'),
+  ('DecryptSlave',      'Decrypt Slave',         'Slave',   'Slave',            'Interrogation', 'Decrypt',   0, 'sr3', 214, 'Defeat encryption on a slaved device''s control channel.'),
+  ('DownloadFile',      'Download File',         'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the host to the decker''s deck.'),
+  ('EditFile',          'Edit File',             'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Modify a file on the host.'),
+  ('EditSlave',         'Edit Slave',            'Slave',   'Slave',            'Monitored',     NULL,        0, 'sr3', 214, 'Modify data sent to or received from a slaved device.'),
+  ('GracefulLogoff',    'Graceful Logoff',       NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Exit the host cleanly — tally does not escalate to the next grid.'),
+  ('JackOut',           'Jack Out',              NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Abrupt disconnect — risks dump shock.'),
+  ('LocateAccessNode',  'Locate Access Node',    'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 214, 'Find a system access node (SAN) on a grid.'),
   ('LocateFile',        'Locate File',           'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a specific file on a host.'),
   ('LocateDecker',      'Locate Decker',         'Index',   'Index',            'Interrogation', 'Scanner',   0, 'sr3', 216, 'Locate another decker on the matrix.'),
   ('LocateHost',        'Locate Host',           NULL,      'LTG rating',       'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a host by name or address via an LTG index.'),
   ('LocateFrame',       'Locate Frame',          'Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 100, 'Find a frame or agent active in the node.'),
-  ('DownloadFile',      'Download File',         'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the host to the decker''s deck.'),
-  ('UploadFile',        'Upload File',           'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the deck onto the host.'),
-  ('EditFile',          'Edit File',             'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Modify a file on the host.'),
-  ('ReadFile',          'Read File',             'Files',   'Files',            'Interrogation', NULL,        0, 'sr3', 217, 'Read a file without downloading it.'),
-  ('GracefulLogoff',    'Graceful Logoff',       NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Exit the host cleanly — tally does not escalate to the next grid.'),
-  ('JackOut',           'Jack Out',              NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Abrupt disconnect — risks dump shock.'),
-  ('NullOperation',     'Null Operation',        NULL,      '2',                'Interrogation', NULL,        0, 'sr3', 217, 'Cover action used to burn time.'),
-  ('SwapMemory',        'Swap Memory',           NULL,      'deck Active Memory','Interrogation', NULL,        0, 'sr3', 218, 'Swap utilities between active and storage memory.'),
+  ('LocateIc',          'Locate IC',             'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find an IC program active in the node.'),
+  ('LocateSlave',       'Locate Slave',          'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a slaved device on a host or grid.'),
+  ('MakeComcall',       'Make Comcall',          NULL,      'grid rating',      'Interrogation', NULL,        0, 'sr3', 218, 'Place a voice or video call through the Matrix.'),
   ('MonitorSlave',      'Monitor Slave',         'Slave',   'Slave',            'Ongoing',       NULL,        0, 'sr3', 218, 'Tap into a slaved device (camera, maglock, etc.).'),
+  ('NullOperation',     'Null Operation',        NULL,      '2',                'Interrogation', NULL,        0, 'sr3', 217, 'Cover action used to burn time.'),
+  ('ReadFile',          'Read File',             'Files',   'Files',            'Interrogation', NULL,        0, 'sr3', 217, 'Read a file without downloading it.'),
+  ('SwapMemory',        'Swap Memory',           NULL,      'deck Active Memory','Interrogation', NULL,        0, 'sr3', 218, 'Swap utilities between active and storage memory.'),
+  ('TapComcall',        'Tap Comcall',           NULL,      'grid rating',      'Monitored',     NULL,        0, 'sr3', 218, 'Eavesdrop on a Matrix comcall in progress.'),
+  ('UploadFile',        'Upload File',           'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the deck onto the host.'),
   ('ValidateAccount',   'Validate Account',      'Access',  'Access',           'Interrogation', 'Validate',  0, 'sr3', 219, 'Forge or validate account credentials on a host.'),
   ('TransferData',      'Transfer Data',         'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 219, 'Move data between the host and another destination.'),
 
@@ -50,6 +60,7 @@ VALUES
   ('InvalidateAccount', 'Invalidate Account',    'Access',  'Access',           'Interrogation', NULL,        0, 'mat', 100, 'Revoke an existing account.'),
   ('LocatePaydata',     'Locate Paydata',        'Index',   'Index',            'Interrogation', 'Browse',    0, 'mat', 100, 'Find paydata hidden in the host''s files.'),
   ('LocateTortoiseUsers','Locate Tortoise Users','Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 100, 'Find decker users running in tortoise mode.'),
+  ('PayOffPaydata',     'Pay Off Paydata',       NULL,      'Computer skill',   'Interrogation', NULL,        0, 'mat', 100, 'Sell downloaded and decrypted paydata to a fence for nuyen.'),
   ('RedirectDatatrail', 'Redirect Datatrail',    NULL,      'MPCP',             'Interrogation', 'Relocate',  0, 'mat', 100, 'Reroute the decker''s datatrail.'),
   ('RelocateTrace',     'Relocate Trace',        NULL,      'MPCP',             'Interrogation', 'Relocate',  0, 'mat', 100, 'Point an active trace at a decoy address.'),
   ('RestrictIcon',      'Restrict Icon',         'Control', 'Control',          'Interrogation', NULL,        0, 'mat', 101, 'Freeze another icon in place.'),
@@ -126,6 +137,15 @@ VALUES
   ('Black',      13, 15, 'Matrix supplement — ultra-secret, Black IC by default.'),
   ('Ultraviolet',16, 20, 'UV hosts — full-immersion reality, supplement p.48.');
 
+-- Scenarios — quick-start presets for the Connect tab.
+INSERT OR IGNORE INTO scenarios
+  (id, name, description, host_template_id, entry_ltg_name, entry_ltg_color, entry_ltg_rating, default_jackpoint_name, default_jackpoint_type, default_jackpoint_value)
+VALUES
+  (1, 'Quick job: Neighborhood BBS',      'Neighborhood-level decking job against Neighborhood BBS. Short run, low risk.',             1, 'Seattle LTG',       'Green',  4, 'Public Terminal',        'Hardwired', 3),
+  (2, 'Corporate run: Corp Office Node',  'Mid-security corporate extraction — Corp Office Node. Traverse an RTG if you want a cleaner datatrail.', 2, 'Seattle LTG', 'Green',  5, 'Private Hardline',       'Hardwired', 5),
+  (3, 'High-risk run: Aztechnology R&D',  'Restricted research node — Aztechnology R&D. Bring Sleaze, Attack, and a spare Deception.',   3, 'Restricted LTG',    'Orange', 7, 'Datajack (High-End)',    'Datajack',  6),
+  (4, 'Black operation: Ares Military Grid', 'Military-grade node — Ares Military Grid. Expect lethal Black IC on the sheaf.',          4, 'Restricted LTG',    'Red',    9, 'Datajack (High-End)',    'Datajack',  6);
+
 -- Bump the schema version stamp.
 DELETE FROM schema_version;
-INSERT INTO schema_version(version) VALUES (2);
+INSERT INTO schema_version(version) VALUES (3);

@@ -1,7 +1,7 @@
 using SR3Decker.Data.Grids;
 using SR3Decker.Data.Hosts;
 
-namespace SR3Decker.Avalonia.Services.Scenarios;
+namespace SR3Decker.Data.Scenarios;
 
 /// <summary>
 /// A bundled sample scenario — everything needed to jump the player straight into a host from

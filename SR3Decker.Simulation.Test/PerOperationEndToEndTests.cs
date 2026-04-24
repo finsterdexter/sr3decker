@@ -27,6 +27,7 @@ public sealed class PerOperationEndToEndTests
         SystemOperationKind.LogonToLtg, // rolls its own matrix test but no opposed system test
         SystemOperationKind.LogonToRtg,
         SystemOperationKind.LogonToPltg,
+        SystemOperationKind.PayOffPaydata, // unopposed Computer skill test
     };
 
     /// <summary>Operations that have a non-zero TallyModifier baked into the seeded sidecar row.</summary>
@@ -439,16 +440,19 @@ public sealed class PerOperationEndToEndTests
 
     private static Subsystem? DefaultTargetSubsystem(SystemOperationKind kind) => kind switch
     {
-        // Ops whose tn_formula references MPCP or LTG/RTG/PLTG rating → null subsystem.
+        // Ops whose tn_formula references MPCP or LTG/RTG/PLTG/grid rating → null subsystem.
         SystemOperationKind.LogonToLtg or SystemOperationKind.LogonToRtg or SystemOperationKind.LogonToPltg
             or SystemOperationKind.LocateHost
+            or SystemOperationKind.MakeComcall or SystemOperationKind.TapComcall
             or SystemOperationKind.AlterIcon or SystemOperationKind.RedirectDatatrail
             or SystemOperationKind.RelocateTrace or SystemOperationKind.TraceMxpAddress
             or SystemOperationKind.Triangulate or SystemOperationKind.SpoofJackpoint
             or SystemOperationKind.GracefulLogoff or SystemOperationKind.JackOut
-            or SystemOperationKind.NullOperation or SystemOperationKind.SwapMemory => null,
+            or SystemOperationKind.NullOperation or SystemOperationKind.SwapMemory
+            or SystemOperationKind.PayOffPaydata => null,
         SystemOperationKind.LogonToHost or SystemOperationKind.ValidateAccount
-            or SystemOperationKind.InvalidateAccount or SystemOperationKind.EncryptAccess => Subsystem.Access,
+            or SystemOperationKind.InvalidateAccount or SystemOperationKind.EncryptAccess
+            or SystemOperationKind.DecryptAccess => Subsystem.Access,
         SystemOperationKind.AbortHostShutdown or SystemOperationKind.BlockSystemOperation
             or SystemOperationKind.CrashApplication or SystemOperationKind.CrashHost
             or SystemOperationKind.FreezeVanishingSan or SystemOperationKind.RestrictIcon => Subsystem.Control,
@@ -456,8 +460,10 @@ public sealed class PerOperationEndToEndTests
             or SystemOperationKind.EditFile or SystemOperationKind.ReadFile
             or SystemOperationKind.TransferData or SystemOperationKind.DisarmDataBomb
             or SystemOperationKind.Disinfect or SystemOperationKind.EncryptFile
-            or SystemOperationKind.Infect => Subsystem.Files,
-        SystemOperationKind.MonitorSlave or SystemOperationKind.InterceptData
+            or SystemOperationKind.DecryptFile or SystemOperationKind.Infect => Subsystem.Files,
+        SystemOperationKind.ControlSlave or SystemOperationKind.DecryptSlave
+            or SystemOperationKind.EditSlave
+            or SystemOperationKind.MonitorSlave or SystemOperationKind.InterceptData
             or SystemOperationKind.SendData or SystemOperationKind.EncryptSlave => Subsystem.Slave,
         _ => Subsystem.Index, // Analyze*, Locate*, DumpLog, ScanIcon, Decoy, AnalyzeOperation
     };

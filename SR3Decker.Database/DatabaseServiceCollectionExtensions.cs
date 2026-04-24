@@ -10,6 +10,7 @@ using SR3Decker.Database.Ic;
 using SR3Decker.Database.Jackpoints;
 using SR3Decker.Database.Operations;
 using SR3Decker.Database.Programs;
+using SR3Decker.Database.Scenarios;
 using SR3Decker.Database.Worms;
 
 namespace SR3Decker.Database;
@@ -36,6 +37,7 @@ public static class DatabaseServiceCollectionExtensions
         services.AddSingleton<BookRepository>();
         services.AddSingleton<FrameRepository>();
         services.AddSingleton<WormRepository>();
+        services.AddSingleton<ScenarioRepository>();
 
         return services;
     }

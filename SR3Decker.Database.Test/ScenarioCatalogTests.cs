@@ -1,7 +1,9 @@
+using SR3Decker.Data.Scenarios;
 using SR3Decker.Avalonia.Services.Scenarios;
 using SR3Decker.Data.Hosts;
 using SR3Decker.Database.Connection;
 using SR3Decker.Database.Hosts;
+using SR3Decker.Database.Scenarios;
 
 namespace SR3Decker.Database.Test;
 
@@ -15,22 +17,24 @@ public sealed class ScenarioCatalogTests : IClassFixture<DatabaseFixture>
     {
         var initializer = new SidecarDatabaseInitializer(_fixture.OptionsSnapshot);
         var hosts = new HostTemplateRepository(_fixture.OptionsSnapshot, initializer);
-        return new ScenarioCatalog(hosts);
+        var scenarios = new ScenarioRepository(_fixture.OptionsSnapshot, initializer, hosts);
+        return new ScenarioCatalog(scenarios);
     }
 
-    private HostTemplateRepository BuildHosts()
+    private ScenarioRepository BuildScenarios()
     {
         var initializer = new SidecarDatabaseInitializer(_fixture.OptionsSnapshot);
-        return new HostTemplateRepository(_fixture.OptionsSnapshot, initializer);
+        var hosts = new HostTemplateRepository(_fixture.OptionsSnapshot, initializer);
+        return new ScenarioRepository(_fixture.OptionsSnapshot, initializer, hosts);
     }
 
     [Fact]
     public void All_Has_One_Scenario_Per_HostTemplate()
     {
-        var hosts = BuildHosts();
-        var catalog = new ScenarioCatalog(hosts);
+        var scenarios = BuildScenarios();
+        var catalog = new ScenarioCatalog(scenarios);
 
-        Assert.Equal(hosts.All.Count, catalog.All.Count);
+        Assert.Equal(scenarios.All.Count, catalog.All.Count);
         Assert.NotEmpty(catalog.All);
     }
 

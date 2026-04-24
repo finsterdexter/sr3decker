@@ -12,4 +12,13 @@ public sealed record PaydataFile
     public int FileRating { get; init; }
     public int EncryptionRating { get; init; }
     public int StreetValueNuyen { get; init; }
+
+    /// <summary>What a fence actually pays for this file (typically 50–75% of street value).</summary>
+    public int FenceValueNuyen { get; init; }
+
+    /// <summary>True once a successful Decrypt File operation has been run against this paydata.</summary>
+    public bool IsDecrypted { get; set; }
+
+    /// <summary>True once the decker has successfully downloaded this file to their deck.</summary>
+    public bool IsDownloaded { get; set; }
 }

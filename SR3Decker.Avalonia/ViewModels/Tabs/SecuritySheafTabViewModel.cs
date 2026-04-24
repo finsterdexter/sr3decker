@@ -5,29 +5,34 @@ using SR3Decker.Avalonia.Services.UserSettings;
 using SR3Decker.Data.Hosts;
 using SR3Decker.Data.Ic;
 using SR3Decker.Database.Hosts;
+using SR3Decker.Simulation.Dice;
+using SR3Decker.Simulation.Security;
 using SR3Decker.Simulation.Session;
 
 namespace SR3Decker.Avalonia.ViewModels.Tabs;
 
 /// <summary>
 /// GM view of the current host's sheaf. Default reveal state follows user settings.
-/// In GM mode, steps are editable, sheaves can be imported from templates, and IC/tally can
-/// be injected mid-session for scenario tuning.
+/// In GM mode, steps are editable, sheaves can be imported from templates, generated
+/// procedurally, and IC/tally can be injected mid-session for scenario tuning.
 /// </summary>
 public partial class SecuritySheafTabViewModel : ViewModelBase
 {
     private readonly IMatrixSessionService _session;
     private readonly IUserSettingsService _settings;
     private readonly HostTemplateRepository _templates;
+    private readonly IRandomProvider _random;
 
     public SecuritySheafTabViewModel(
         IMatrixSessionService session,
         IUserSettingsService settings,
-        HostTemplateRepository templates)
+        HostTemplateRepository templates,
+        IRandomProvider random)
     {
         _session = session;
         _settings = settings;
         _templates = templates;
+        _random = random;
 
         EditableSteps = new ObservableCollection<EditableSheafStep>();
         HostTemplates = new ObservableCollection<HostTemplate>(_templates.All);
@@ -99,6 +104,19 @@ public partial class SecuritySheafTabViewModel : ViewModelBase
             }).ToList(),
         };
         try { _session.ReplaceCurrentHostSheaf(newSheaf); }
+        catch (InvalidOperationException) { /* no session */ }
+    }
+
+    [RelayCommand]
+    private void GenerateSheaf()
+    {
+        try
+        {
+            var host = _session.Session.CurrentHost;
+            if (host is null) return;
+            var sheaf = SecuritySheafGenerator.Generate(host, _random);
+            _session.ReplaceCurrentHostSheaf(sheaf);
+        }
         catch (InvalidOperationException) { /* no session */ }
     }
 
