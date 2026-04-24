@@ -1,0 +1,131 @@
+-- Seed data for sr3decker sidecar DB. Safe to re-run — all inserts gated on existing-row checks.
+
+-- System Operations (subset — core operations + frequently-used supplement ops).
+-- tn_formula is human-readable; the engine pulls the numeric TN from target_subsystem on the host.
+INSERT OR IGNORE INTO system_operations
+  (kind, display_name, target_subsystem, tn_formula, test_category, required_utility, tally_modifier, book_abbr, page, description)
+VALUES
+  -- Core rulebook (SR3 p.214–219)
+  ('LogonToHost',       'Log On to Host',        'Access',  'Access',           'Interrogation', 'Deception', 0, 'sr3', 215, 'Establish an access session on a host.'),
+  ('LogonToLtg',        'Log On to LTG',         NULL,      'LTG rating',       'Interrogation', NULL,        0, 'sr3', 215, 'Establish a session on a local telecommunications grid.'),
+  ('LogonToRtg',        'Log On to RTG',         NULL,      'RTG rating',       'Interrogation', NULL,        0, 'sr3', 218, 'Establish a session on a regional telecommunications grid.'),
+  ('LogonToPltg',       'Log On to PLTG',        NULL,      'PLTG rating',      'Interrogation', NULL,        0, 'sr3', 218, 'Establish a session on a private local telecommunications grid.'),
+  ('AnalyzeHost',       'Analyze Host',          'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Reveal host rating, subsystem colours, and security codes.'),
+  ('AnalyzeIcon',       'Analyze Icon',          'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Identify another icon in the same node.'),
+  ('AnalyzeSubsystem',  'Analyze Subsystem',     'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Reveal a single subsystem rating for a host.'),
+  ('AnalyzeSecurity',   'Analyze Security',      'Index',   'Index',            'Interrogation', 'Analyze',   0, 'sr3', 215, 'Reveal the next step of the security sheaf (rough outline).'),
+  ('LocateFile',        'Locate File',           'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a specific file on a host.'),
+  ('LocateDecker',      'Locate Decker',         'Index',   'Index',            'Interrogation', 'Scanner',   0, 'sr3', 216, 'Locate another decker on the matrix.'),
+  ('LocateHost',        'Locate Host',           NULL,      'LTG rating',       'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a host by name or address via an LTG index.'),
+  ('LocateFrame',       'Locate Frame',          'Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 100, 'Find a frame or agent active in the node.'),
+  ('DownloadFile',      'Download File',         'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the host to the decker''s deck.'),
+  ('UploadFile',        'Upload File',           'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Copy a file from the deck onto the host.'),
+  ('EditFile',          'Edit File',             'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 216, 'Modify a file on the host.'),
+  ('ReadFile',          'Read File',             'Files',   'Files',            'Interrogation', NULL,        0, 'sr3', 217, 'Read a file without downloading it.'),
+  ('GracefulLogoff',    'Graceful Logoff',       NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Exit the host cleanly — tally does not escalate to the next grid.'),
+  ('JackOut',           'Jack Out',              NULL,      'current host tally','Interrogation', NULL,        0, 'sr3', 217, 'Abrupt disconnect — risks dump shock.'),
+  ('NullOperation',     'Null Operation',        NULL,      '2',                'Interrogation', NULL,        0, 'sr3', 217, 'Cover action used to burn time.'),
+  ('SwapMemory',        'Swap Memory',           NULL,      'deck Active Memory','Interrogation', NULL,        0, 'sr3', 218, 'Swap utilities between active and storage memory.'),
+  ('MonitorSlave',      'Monitor Slave',         'Slave',   'Slave',            'Ongoing',       NULL,        0, 'sr3', 218, 'Tap into a slaved device (camera, maglock, etc.).'),
+  ('ValidateAccount',   'Validate Account',      'Access',  'Access',           'Interrogation', 'Validate',  0, 'sr3', 219, 'Forge or validate account credentials on a host.'),
+  ('TransferData',      'Transfer Data',         'Files',   'Files',            'Monitored',     NULL,        0, 'sr3', 219, 'Move data between the host and another destination.'),
+
+  -- Matrix supplement (p.95–102)
+  ('AbortHostShutdown', 'Abort Host Shutdown',   'Control', 'Control',          'Interrogation', NULL,        0, 'mat', 95,  'Cancel a host shutdown triggered by the sheaf.'),
+  ('AlterIcon',         'Alter Icon',            NULL,      'MPCP',             'Interrogation', 'Camo',      0, 'mat', 95,  'Change the decker''s or another icon''s appearance.'),
+  ('AnalyzeOperation',  'Analyze Operation',     'Index',   'Index',            'Interrogation', 'Analyze',   0, 'mat', 96,  'Identify an ongoing operation by another user.'),
+  ('BlockSystemOperation','Block System Operation','Control','Control',         'Interrogation', NULL,        0, 'mat', 96,  'Interrupt another user''s system operation.'),
+  ('CrashApplication',  'Crash Application',     'Control', 'Control',          'Interrogation', 'Crash',     0, 'mat', 96,  'Terminate a running application on the host.'),
+  ('CrashHost',         'Crash Host',            'Control', 'Control',          'Interrogation', 'Crash',     2, 'mat', 96,  'Bring the host down hard — high-tally action.'),
+  ('Decoy',             'Decoy',                 NULL,      'MPCP',             'Ongoing',       'Camo',      0, 'mat', 98,  'Leave a false trail of actions.'),
+  ('DisarmDataBomb',    'Disarm Data Bomb',      'Files',   'Files',            'Interrogation', 'Defuse',    0, 'mat', 98,  'Defuse a data bomb protecting a file.'),
+  ('Disinfect',         'Disinfect',             'Files',   'Files',            'Interrogation', 'Medic',     0, 'mat', 98,  'Clean a worm infection from a deck or host.'),
+  ('DumpLog',           'Dump Log',              'Index',   'Index',            'Interrogation', 'Purge',     0, 'mat', 98,  'Erase security logs of the decker''s activity.'),
+  ('EncryptAccess',     'Encrypt Access',        'Access',  'Access',           'Interrogation', 'Encrypt',   0, 'mat', 98,  'Encrypt the host''s access subsystem.'),
+  ('EncryptFile',       'Encrypt File',          'Files',   'Files',            'Interrogation', 'Encrypt',   0, 'mat', 99,  'Encrypt a file against future reads.'),
+  ('EncryptSlave',      'Encrypt Slave',         'Slave',   'Slave',            'Interrogation', 'Encrypt',   0, 'mat', 99,  'Encrypt a slaved device''s control channel.'),
+  ('FreezeVanishingSan','Freeze Vanishing SAN',  'Control', 'Control',          'Interrogation', NULL,        0, 'mat', 99,  'Prevent a SAN from disconnecting.'),
+  ('Infect',            'Infect',                'Files',   'Files',            'Interrogation', NULL,        1, 'mat', 99,  'Install a worm or agent on a host.'),
+  ('InterceptData',     'Intercept Data',        'Slave',   'Slave',            'Ongoing',       'Sniffer',   0, 'mat', 99,  'Eavesdrop on data flowing across a slaved link.'),
+  ('InvalidateAccount', 'Invalidate Account',    'Access',  'Access',           'Interrogation', NULL,        0, 'mat', 100, 'Revoke an existing account.'),
+  ('LocatePaydata',     'Locate Paydata',        'Index',   'Index',            'Interrogation', 'Browse',    0, 'mat', 100, 'Find paydata hidden in the host''s files.'),
+  ('LocateTortoiseUsers','Locate Tortoise Users','Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 100, 'Find decker users running in tortoise mode.'),
+  ('RedirectDatatrail', 'Redirect Datatrail',    NULL,      'MPCP',             'Interrogation', 'Relocate',  0, 'mat', 100, 'Reroute the decker''s datatrail.'),
+  ('RelocateTrace',     'Relocate Trace',        NULL,      'MPCP',             'Interrogation', 'Relocate',  0, 'mat', 100, 'Point an active trace at a decoy address.'),
+  ('RestrictIcon',      'Restrict Icon',         'Control', 'Control',          'Interrogation', NULL,        0, 'mat', 101, 'Freeze another icon in place.'),
+  ('ScanIcon',          'Scan Icon',             'Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 101, 'Analyze an icon''s signature.'),
+  ('SendData',          'Send Data',             'Slave',   'Slave',            'Interrogation', NULL,        0, 'mat', 101, 'Push data to a slaved device.'),
+  ('TraceMxpAddress',   'Trace MXP Address',     NULL,      'MPCP',             'Ongoing',       'Track',     0, 'mat', 101, 'Track a decker''s MXP address.'),
+  ('Triangulate',       'Triangulate',           NULL,      'MPCP',             'Ongoing',       'Triangulation', 0, 'mat', 101, 'Triangulate a real-world physical location.'),
+  ('SpoofJackpoint',    'Spoof Jackpoint',       NULL,      'MPCP',             'Interrogation', 'Spoof',     0, 'mat', 39,  'Spoof a jackpoint for anonymous access.');
+
+-- Host templates — 4 canonical samples across the color spectrum.
+INSERT OR IGNORE INTO host_templates
+  (id, name, color, security_rating, access_rating, control_rating, index_rating, files_rating, slave_rating, description, book_abbr, page)
+VALUES
+  (1, 'Neighborhood BBS',     'Blue',   3,  3,  3,  3,  3,  3, 'Low-security public host — typical for mom-and-pop business.', 'sr3', 203),
+  (2, 'Corp Office Node',     'Green',  5,  5,  5,  5,  5,  4, 'Mid-security corporate LAN — most salaryman nodes.',          'sr3', 203),
+  (3, 'Aztechnology R&D',     'Orange', 8,  8,  8,  7,  9,  7, 'Restricted research node. Bring your A-game.',               'sr3', 203),
+  (4, 'Ares Military Grid',   'Red',   11, 11, 12, 10, 11, 10, 'Military / high-threat node. Black IC likely.',              'sr3', 203);
+
+-- Sheaf steps — escalating IC deployment per host template.
+INSERT OR IGNORE INTO sheaf_templates
+  (host_template_id, tally_trigger, action, ic_type, ic_rating, notes)
+VALUES
+  -- Blue-3
+  (1, 3,  'LaunchIc',   'Probe',       3, 'Log a probe.'),
+  (1, 6,  'PassiveAlert',NULL,         NULL, 'Flag the decker''s presence to security.'),
+  (1, 9,  'ActiveAlert', NULL,         NULL, 'Escalate — security decker paged.'),
+  -- Green-5
+  (2, 4,  'LaunchIc',   'Probe',       4, 'Probe scouts the node.'),
+  (2, 8,  'LaunchIc',   'Scramble',    5, 'Scramble IC activates.'),
+  (2, 12, 'LaunchIc',   'Trace',       5, 'Trace begins.'),
+  (2, 16, 'ActiveAlert', NULL,         NULL, 'Host raises active alert.'),
+  -- Orange-8
+  (3, 4,  'LaunchIc',   'Probe',       6, 'High-rating probe.'),
+  (3, 9,  'LaunchIc',   'Scramble',    7, 'Scramble IC deployed.'),
+  (3, 13, 'LaunchIc',   'Ripper',      7, 'Ripper IC attacks the deck.'),
+  (3, 18, 'ActiveAlert', NULL,         NULL, 'Active alert — red-team called.'),
+  (3, 25, 'LaunchIc',   'Sparky',      8, 'Sparky IC — lethal cyberdeck attack.'),
+  -- Red-11
+  (4, 3,  'LaunchIc',   'Probe',       10,'High-rating probe.'),
+  (4, 7,  'LaunchIc',   'Scramble',    10,'Scramble deployed.'),
+  (4, 11, 'LaunchIc',   'Killer',      10,'Killer IC engages.'),
+  (4, 16, 'ActiveAlert', NULL,         NULL, 'Full active alert.'),
+  (4, 20, 'LaunchIc',   'Sparky',      11,'Sparky IC.'),
+  (4, 25, 'LaunchIc',   'Blaster',     12,'Blaster IC — black-hat protocol.');
+
+-- Jackpoint values (Matrix supp. p.30–32 — simplified).
+INSERT OR IGNORE INTO jackpoint_values
+  (name, type, value, description)
+VALUES
+  ('Datajack (Standard)',    'Datajack',  4, 'Standard datajack cyberware interface.'),
+  ('Datajack (High-End)',    'Datajack',  6, 'Higher-grade interface — reduces tortoise penalty.'),
+  ('Trodes',                 'Trodes',    2, 'Induction trodes — no surgery needed, slower response.'),
+  ('Public Terminal',        'Hardwired', 3, 'Typical bar or corp kiosk terminal.'),
+  ('Private Hardline',       'Hardwired', 5, 'Leased hardline connection — lower detection risk.'),
+  ('Personal Wireless',      'Wireless',  4, 'Decker''s own transceiver — exposed signal.');
+
+-- Matrix damage codes (supp. / core).
+INSERT OR IGNORE INTO damage_codes
+  (code, level, box_count, description)
+VALUES
+  ('L', 'Light',    1, 'Light damage — cosmetic static.'),
+  ('M', 'Moderate', 3, 'Moderate damage — reduced performance.'),
+  ('S', 'Serious',  6, 'Serious damage — hard wound modifier.'),
+  ('D', 'Deadly',   10,'Deadly damage — deck crashed / decker knocked offline.');
+
+-- System colour bands (SR3 core p.205).
+INSERT OR IGNORE INTO system_colors
+  (color, min_rating, max_rating, typical_use)
+VALUES
+  ('Blue',        1,  3, 'Public hosts, low-security commercial nodes.'),
+  ('Green',       4,  6, 'Corporate offices, mid-size businesses.'),
+  ('Orange',      7,  9, 'Restricted corp R&D, government nodes, secure utilities.'),
+  ('Red',        10, 12, 'Military, black-ops, high-threat corporate nodes.'),
+  ('Black',      13, 15, 'Matrix supplement — ultra-secret, Black IC by default.'),
+  ('Ultraviolet',16, 20, 'UV hosts — full-immersion reality, supplement p.48.');
+
+-- Bump the schema version stamp.
+DELETE FROM schema_version;
+INSERT INTO schema_version(version) VALUES (2);

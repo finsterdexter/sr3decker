@@ -1,0 +1,3 @@
+[submodule "sr3gen"]
+	path = sr3gen
+	url = git@github.com:finsterdexter/sr3gen.git

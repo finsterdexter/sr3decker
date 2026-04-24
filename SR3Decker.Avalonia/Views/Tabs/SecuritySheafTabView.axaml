@@ -1,0 +1,141 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.SecuritySheafTabView"
+             x:DataType="vm:SecuritySheafTabViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="12" Margin="8">
+            <TextBlock Text="Security Sheaf (GM View)" Classes="page-title"/>
+            <TextBlock Text="{Binding HostLabel}" Classes="page-subtitle"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <CheckBox Content="Reveal sheaf steps" IsChecked="{Binding IsRevealed}"/>
+                <TextBlock Classes="micro-label" VerticalAlignment="Center"
+                           Foreground="{StaticResource AccentManaBrush}"
+                           IsVisible="{Binding GmMode}"
+                           Text="GM MODE"/>
+            </StackPanel>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Import from host template" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox ItemsSource="{Binding HostTemplates}"
+                                  SelectedItem="{Binding SelectedTemplate}"
+                                  Width="320">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Host.Name}"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding Host.Color}"/>
+                                        <Run Text="-"/>
+                                        <Run Text="{Binding Host.SecurityRating}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Content="Apply template sheaf"
+                                Command="{Binding ImportTemplateCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="12"
+                    IsVisible="{Binding IsRevealed}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Sheaf steps" Classes="section-header"/>
+                    <ItemsControl ItemsSource="{Binding EditableSteps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="4">
+                                    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto"
+                                          ColumnSpacing="8">
+                                        <NumericUpDown Grid.Column="0"
+                                                       Value="{Binding TallyTrigger}"
+                                                       Minimum="1" Maximum="100" Width="90"
+                                                       IsEnabled="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                        <ComboBox Grid.Column="1"
+                                                  ItemsSource="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).SheafActions}"
+                                                  SelectedItem="{Binding Action}"
+                                                  Width="140"
+                                                  IsEnabled="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                        <ComboBox Grid.Column="2"
+                                                  ItemsSource="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).IcTypes}"
+                                                  SelectedItem="{Binding IcType}"
+                                                  Width="140"
+                                                  IsEnabled="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                        <NumericUpDown Grid.Column="3"
+                                                       Value="{Binding IcRating}"
+                                                       Minimum="1" Maximum="12" Width="90"
+                                                       IsEnabled="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                        <TextBox Grid.Column="4"
+                                                 Text="{Binding Notes}"
+                                                 Watermark="Notes"
+                                                 IsEnabled="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                        <Button Grid.Column="5"
+                                                Content="×"
+                                                Command="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).RemoveStepCommand}"
+                                                CommandParameter="{Binding}"
+                                                IsVisible="{Binding $parent[UserControl].((vm:SecuritySheafTabViewModel)DataContext).GmMode}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="12"
+                    IsVisible="{Binding GmMode}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Add step" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <NumericUpDown Value="{Binding NewStepTally}" Minimum="1" Maximum="100" Width="90"/>
+                        <ComboBox ItemsSource="{Binding SheafActions}" SelectedItem="{Binding NewStepAction}" Width="140"/>
+                        <ComboBox ItemsSource="{Binding IcTypes}" SelectedItem="{Binding NewStepIcType}" Width="140"/>
+                        <NumericUpDown Value="{Binding NewStepIcRating}" Minimum="1" Maximum="12" Width="90"/>
+                        <Button Content="Add" Command="{Binding AddStepCommand}"/>
+                    </StackPanel>
+                    <Button Content="Apply edits to live host"
+                            Command="{Binding ApplyEditsCommand}"
+                            Background="{StaticResource AccentCyberBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="12"
+                    IsVisible="{Binding GmMode}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Mid-session GM controls" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Inject IC" Classes="micro-label" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding IcTypes}" SelectedItem="{Binding InjectIcType}" Width="160"/>
+                        <NumericUpDown Value="{Binding InjectIcRating}" Minimum="1" Maximum="12" Width="90"/>
+                        <Button Content="Spawn" Command="{Binding InjectIcCommand}"
+                                Background="{StaticResource AccentIcBrush}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Adjust tally by" Classes="micro-label" VerticalAlignment="Center"/>
+                        <NumericUpDown Value="{Binding TallyAdjustmentDelta}" Minimum="-99" Maximum="99" Width="90"/>
+                        <Button Content="Apply" Command="{Binding AdjustTallyCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

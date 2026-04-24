@@ -1,0 +1,183 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.CybercombatTabView"
+             x:DataType="vm:CybercombatTabViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="16" Margin="8">
+
+            <TextBlock Text="Cybercombat" Classes="page-title"
+                       Foreground="{StaticResource AccentIcBrush}"/>
+            <TextBlock Text="{Binding RoundLabel}" Classes="page-subtitle"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="24">
+                <TextBlock Text="Active actor:" Classes="micro-label" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding CurrentActorLabel}"
+                           Classes="stat-value-lg"
+                           Foreground="{StaticResource AccentCyberBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text="Combat pool:" Classes="micro-label" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding CombatPoolRemaining}"
+                           Classes="stat-value-lg"
+                           Foreground="{StaticResource AccentKarmaBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Text="Trace progress:" Classes="micro-label" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding TraceProgress}"
+                           Classes="stat-value-lg"
+                           Foreground="{StaticResource AccentTraceBrush}"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Damage summary -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Damage summary" Classes="section-header"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12" RowSpacing="6">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Persona (stun)"
+                                   Classes="micro-label" VerticalAlignment="Center"/>
+                        <ProgressBar Grid.Row="0" Grid.Column="1"
+                                     Minimum="0"
+                                     Maximum="{Binding PersonaBoxesMax}"
+                                     Value="{Binding PersonaBoxes}"
+                                     Height="16"
+                                     Foreground="{StaticResource AccentIcBrush}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2"
+                                   Classes="stat-value" VerticalAlignment="Center">
+                            <Run Text="{Binding PersonaBoxes}"/>
+                            <Run Text="/"/>
+                            <Run Text="{Binding PersonaBoxesMax}"/>
+                        </TextBlock>
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding PersonaWoundLabel}"
+                                   Classes="micro-label" Foreground="{StaticResource AccentIcBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Cyberdeck (physical)"
+                                   Classes="micro-label" VerticalAlignment="Center"/>
+                        <ProgressBar Grid.Row="1" Grid.Column="1"
+                                     Minimum="0"
+                                     Maximum="{Binding DeckBoxesMax}"
+                                     Value="{Binding DeckBoxes}"
+                                     Height="16"
+                                     Foreground="{StaticResource AccentIcBrush}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2"
+                                   Classes="stat-value" VerticalAlignment="Center">
+                            <Run Text="{Binding DeckBoxes}"/>
+                            <Run Text="/"/>
+                            <Run Text="{Binding DeckBoxesMax}"/>
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding DeckWoundLabel}"
+                                   Classes="micro-label" Foreground="{StaticResource AccentIcBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Deck status"
+                                   Classes="micro-label" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
+                                   Text="{Binding DeckConditionLabel}"
+                                   Classes="stat-value"
+                                   Foreground="{StaticResource AccentTraceBrush}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Initiative order" Classes="section-header"/>
+                    <ItemsControl ItemsSource="{Binding InitiativeOrder}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="6">
+                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding InitiativeRemaining}"
+                                                   Classes="stat-value" Foreground="{StaticResource AccentCyberBrush}"
+                                                   Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding}"
+                                                   Classes="data"
+                                                   Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" VerticalAlignment="Center"
+                                                   Classes="micro-label">
+                                            <Run Text="Pool "/>
+                                            <Run Text="{Binding CombatPoolRemaining}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Decker actions" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Target" Classes="micro-label" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding AttackTargets}"
+                                  SelectedItem="{Binding SelectedTarget}"
+                                  Width="260">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Definition.DisplayName}"/>
+                                        <Run Text=" r"/>
+                                        <Run Text="{Binding Rating}"/>
+                                        <Run Text=" ("/>
+                                        <Run Text="{Binding ConditionMonitor}"/>
+                                        <Run Text=" dmg)"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="Attack" Classes="micro-label" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding AvailableAttackUtilities}"
+                                  SelectedItem="{Binding SelectedAttackUtility}"
+                                  Width="200">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Name}"/>
+                                        <Run Text=" r"/>
+                                        <Run Text="{Binding Rating}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Combat pool" Classes="micro-label" VerticalAlignment="Center"/>
+                        <Slider Minimum="0" Maximum="{Binding CombatPoolRemaining}"
+                                Value="{Binding CombatPoolSpend}"
+                                Width="240"/>
+                        <TextBlock Text="{Binding CombatPoolSpend}"
+                                   Classes="stat-value"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="Start Combat" Command="{Binding StartCombatCommand}"/>
+                        <Button Content="Attack" Command="{Binding AttackCommand}"
+                                Background="{StaticResource AccentIcBrush}"/>
+                        <Button Content="Defend" Command="{Binding DefendCommand}"/>
+                        <Button Content="Advance Actor" Command="{Binding AdvanceActorCommand}"/>
+                        <Button Content="Resolve IC Turn" Command="{Binding ResolveIcTurnCommand}"/>
+                        <Button Content="End Round" Command="{Binding EndRoundCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding LastAction}" Classes="body"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

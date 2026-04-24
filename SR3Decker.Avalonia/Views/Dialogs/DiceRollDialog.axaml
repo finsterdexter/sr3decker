@@ -1,0 +1,204 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Dialogs"
+        x:Class="SR3Decker.Avalonia.Views.Dialogs.DiceRollDialog"
+        x:DataType="vm:DiceRollDialogViewModel"
+        Title="Dice Roll"
+        Width="620" Height="680"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SurfaceBaseBrush}">
+
+    <Window.Styles>
+        <Style Selector="Border.die-chip">
+            <Setter Property="RenderTransformOrigin" Value="50%,50%"/>
+            <Style.Animations>
+                <Animation Duration="0:0:0.28" FillMode="Forward" Easing="CubicEaseOut">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0.0"/>
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.4"/>
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.4"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="60%">
+                        <Setter Property="Opacity" Value="1.0"/>
+                        <Setter Property="ScaleTransform.ScaleX" Value="1.15"/>
+                        <Setter Property="ScaleTransform.ScaleY" Value="1.15"/>
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1.0"/>
+                        <Setter Property="ScaleTransform.ScaleX" Value="1.0"/>
+                        <Setter Property="ScaleTransform.ScaleY" Value="1.0"/>
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="24" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Text="{Binding OperationLabel}" Classes="page-title"/>
+            <TextBlock Text="{Binding Description}" Classes="page-subtitle"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+
+        <!-- Test parameters -->
+        <Border Grid.Row="1" Margin="0,16,0,0"
+                Background="{StaticResource Surface100Brush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                Padding="16">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto"
+                  ColumnSpacing="24" RowSpacing="8">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Base dice" Classes="micro-label" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding BaseDice}"
+                           Classes="stat-value-lg" Foreground="{StaticResource AccentCyberBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Target" Classes="micro-label" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding TargetNumber}"
+                           Classes="stat-value-lg" Foreground="{StaticResource AccentTraceBrush}"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Pool spend" Classes="micro-label" VerticalAlignment="Center"/>
+                <Slider Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                        Minimum="0"
+                        Maximum="{Binding MaxPoolSpend}"
+                        Value="{Binding PoolSpend}"
+                        Width="260"/>
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding PoolSpend}"
+                           Classes="stat-value-lg" Foreground="{StaticResource AccentKarmaBrush}"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Total dice" Classes="micro-label" VerticalAlignment="Center"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TotalDice}"
+                           Classes="stat-value-lg"
+                           VerticalAlignment="Center"/>
+                <CheckBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2"
+                          Content="Karma: reroll ones"
+                          IsChecked="{Binding RerollOnes}"
+                          VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Result summary (appears post-roll) -->
+        <Border Grid.Row="2" Margin="0,12,0,0"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                Padding="12"
+                IsVisible="{Binding HasRolled}">
+            <StackPanel Spacing="6" Orientation="Horizontal">
+                <TextBlock Text="{Binding ResultSummary}" Classes="stat-value-lg"
+                           VerticalAlignment="Center"/>
+                <Border BorderBrush="{StaticResource AccentTraceBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="8,2"
+                        Margin="16,0,0,0"
+                        Background="{StaticResource Surface200Brush}"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TallyChangeLabel}"
+                               Classes="stat-value"
+                               Foreground="{StaticResource AccentTraceBrush}"/>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Per-die breakdown panels -->
+        <ScrollViewer Grid.Row="3" Margin="0,12,0,0"
+                      IsVisible="{Binding HasRolled}">
+            <StackPanel Spacing="10">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Decker's Matrix Test" Classes="section-header"/>
+                    <ItemsControl ItemsSource="{Binding RolledDice}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="die-chip"
+                                        Background="{StaticResource Surface200Brush}"
+                                        BorderBrush="{StaticResource BorderDefaultBrush}"
+                                        BorderThickness="1"
+                                        Margin="3"
+                                        Padding="6,3"
+                                        CornerRadius="4"
+                                        ToolTip.Tip="{Binding Chain}">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                    </Border.RenderTransform>
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding FinalValue}" Classes="stat-value"/>
+                                        <TextBlock Text="💥" IsVisible="{Binding Exploded}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel Spacing="4" IsVisible="{Binding HostDice}">
+                    <TextBlock Classes="section-header" Foreground="{StaticResource AccentIcBrush}">
+                        <Run Text="Host System Test — "/>
+                        <Run Text="{Binding HostDice}"/>
+                        <Run Text=" dice vs DF "/>
+                        <Run Text="{Binding HostTargetNumber}"/>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding HostRolledDice}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="die-chip"
+                                        Background="{StaticResource Surface200Brush}"
+                                        BorderBrush="{StaticResource AccentIcBrush}"
+                                        BorderThickness="1"
+                                        Margin="3"
+                                        Padding="6,3"
+                                        CornerRadius="4"
+                                        ToolTip.Tip="{Binding Chain}">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleX="1" ScaleY="1"/>
+                                    </Border.RenderTransform>
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding FinalValue}" Classes="stat-value"
+                                                   Foreground="{StaticResource AccentIcBrush}"/>
+                                        <TextBlock Text="💥" IsVisible="{Binding Exploded}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="3" Margin="0,12,0,0"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                Background="{StaticResource SurfaceInsetBrush}"
+                IsVisible="{Binding !HasRolled}">
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="Click Roll to resolve the Matrix Test and opposed System Test."
+                       Classes="body-sm" Foreground="{StaticResource InkMutedBrush}"/>
+        </Border>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Spacing="8" Margin="0,16,0,0">
+            <Button Content="Cancel" Command="{Binding CancelCommand}"/>
+            <Button Content="Roll"
+                    Command="{Binding RollCommand}"
+                    IsVisible="{Binding !HasRolled}"
+                    Background="{StaticResource AccentCyberBrush}"/>
+            <Button Content="Accept"
+                    Command="{Binding AcceptCommand}"
+                    IsVisible="{Binding HasRolled}"
+                    Background="{StaticResource AccentKarmaBrush}"/>
+        </StackPanel>
+    </Grid>
+</Window>

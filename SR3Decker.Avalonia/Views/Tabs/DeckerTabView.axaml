@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.DeckerTabView"
+             x:DataType="vm:DeckerTabViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="16" Margin="8">
+
+            <TextBlock Text="Decker" Classes="page-title"/>
+            <TextBlock Text="Configure the runner and their cyberdeck loadout."
+                       Classes="page-subtitle"/>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="16" RowSpacing="12">
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Name" Classes="micro-label" VerticalAlignment="Center"/>
+                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Name}" Width="200"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Computer Skill" Classes="micro-label" VerticalAlignment="Center"/>
+                    <NumericUpDown Grid.Row="0" Grid.Column="3" Value="{Binding ComputerSkill}" Minimum="1" Maximum="15" Width="100"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Intelligence" Classes="micro-label" VerticalAlignment="Center"/>
+                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Intelligence}" Minimum="1" Maximum="15" Width="100"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Reaction" Classes="micro-label" VerticalAlignment="Center"/>
+                    <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding Reaction}" Minimum="1" Maximum="15" Width="100"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="4" Text="Hacking Pool" Classes="micro-label" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="5" Text="{Binding HackingPool}"
+                               Classes="stat-value-lg"
+                               Foreground="{StaticResource AccentCyberBrush}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Cyberdeck" Classes="section-header"/>
+                    <ComboBox ItemsSource="{Binding Cyberdecks}"
+                              SelectedItem="{Binding SelectedCyberdeck}"
+                              Width="400">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Name}"/>
+                                    <Run Text=" — MPCP "/>
+                                    <Run Text="{Binding Mpcp}"/>
+                                    <Run Text=", Hardening "/>
+                                    <Run Text="{Binding Hardening}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="Persona programs (each ≤ MPCP)" Classes="micro-label"
+                               Margin="0,6,0,0"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnSpacing="12" RowSpacing="4">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Bod" Classes="micro-label"
+                                   VerticalAlignment="Center"/>
+                        <Slider Grid.Row="0" Grid.Column="1"
+                                Minimum="1" Maximum="{Binding PersonaMaxRating}"
+                                Value="{Binding PersonaBod}" Width="260"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding PersonaBod}"
+                                   Classes="stat-value" Foreground="{StaticResource AccentCyberBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Evasion" Classes="micro-label"
+                                   VerticalAlignment="Center"/>
+                        <Slider Grid.Row="1" Grid.Column="1"
+                                Minimum="1" Maximum="{Binding PersonaMaxRating}"
+                                Value="{Binding PersonaEvasion}" Width="260"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding PersonaEvasion}"
+                                   Classes="stat-value" Foreground="{StaticResource AccentCyberBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Masking" Classes="micro-label"
+                                   VerticalAlignment="Center"/>
+                        <Slider Grid.Row="2" Grid.Column="1"
+                                Minimum="1" Maximum="{Binding PersonaMaxRating}"
+                                Value="{Binding PersonaMasking}" Width="260"/>
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding PersonaMasking}"
+                                   Classes="stat-value" Foreground="{StaticResource AccentCyberBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Sensor" Classes="micro-label"
+                                   VerticalAlignment="Center"/>
+                        <Slider Grid.Row="3" Grid.Column="1"
+                                Minimum="1" Maximum="{Binding PersonaMaxRating}"
+                                Value="{Binding PersonaSensor}" Width="260"/>
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding PersonaSensor}"
+                                   Classes="stat-value" Foreground="{StaticResource AccentCyberBrush}"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Loaded Utilities" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox ItemsSource="{Binding ProgramNames}"
+                                  SelectedItem="{Binding SelectedProgramName}"
+                                  Width="240"/>
+                        <NumericUpDown Value="{Binding SelectedProgramRating}"
+                                       Minimum="1" Maximum="10" Width="100"/>
+                        <Button Content="Add"
+                                Click="OnAddProgramClicked"/>
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding LoadedPrograms}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="4">
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Rating}"
+                                                   Classes="stat-value"
+                                                   Margin="8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Type}"
+                                                   Classes="micro-label"
+                                                   Margin="8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding SizeMp, StringFormat={}{0} Mp}"
+                                                   Classes="micro-label"
+                                                   Margin="8,0" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

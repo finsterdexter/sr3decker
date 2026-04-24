@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SR3Decker.Database</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.35" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SR3Decker.Data\SR3Decker.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shared SR3 canonical data from sr3gen's SQLite DB; linked in, copied to output. -->
+    <None Include="..\sr3gen\SR3Generator.Database\data\data_6d7b26801.db"
+          Link="data\data_6d7b26801.db">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+
+    <!-- Pre-built sidecar DB (checked in). Regenerate by running the SR3Decker.Database.Seed project. -->
+    <None Update="data\sr3decker.db" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Sidecar DB schema + seed. Used both by SR3Decker.Database.Seed (build-time) and by
+         SidecarDatabaseInitializer (runtime fallback when the prebuilt DB is missing). -->
+    <EmbeddedResource Include="Schema\*.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>SR3Decker.Database.Test</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>SR3Decker.Simulation.Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

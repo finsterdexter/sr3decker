@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.LogTabView"
+             x:DataType="vm:LogTabViewModel">
+
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Session Log" Classes="page-title" Margin="8"/>
+
+        <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Entries}" Margin="8">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="0,0,0,1"
+                                Padding="8,6">
+                            <Grid ColumnDefinitions="Auto,Auto,*">
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding Timestamp, StringFormat=HH:mm:ss}"
+                                           Classes="data"
+                                           Foreground="{StaticResource InkMutedBrush}"
+                                           Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding Level}"
+                                           Classes="micro-label"
+                                           Margin="0,0,8,0"
+                                           Width="72"/>
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding Message}"
+                                           TextWrapping="Wrap"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Dialogs"
+        x:Class="SR3Decker.Avalonia.Views.Dialogs.OptionsDialog"
+        x:DataType="vm:OptionsDialogViewModel"
+        Title="Options"
+        Width="460" Height="320"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SurfaceBaseBrush}">
+
+    <Grid Margin="24" RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="Options" Classes="page-title"/>
+
+        <StackPanel Grid.Row="1" Margin="0,16,0,0" Spacing="12">
+            <CheckBox Content="GM mode (reveal hidden host stats, enable sheaf editor)"
+                      IsChecked="{Binding GmMode}"/>
+            <CheckBox Content="Reveal security sheaf steps by default"
+                      IsChecked="{Binding RevealSheafByDefault}"/>
+            <CheckBox Content="Show rulebook page citations (tooltips on System Operations)"
+                      IsChecked="{Binding ShowRulebookHyperlinks}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                    Spacing="8" Margin="0,16,0,0">
+            <Button Content="Cancel" Command="{Binding CancelCommand}"/>
+            <Button Content="Save"
+                    Command="{Binding SaveCommand}"
+                    Background="{StaticResource AccentCyberBrush}"/>
+        </StackPanel>
+    </Grid>
+</Window>

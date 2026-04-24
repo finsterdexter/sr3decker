@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels"
+             xmlns:tabs="using:SR3Decker.Avalonia.Views.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.MatrixShellView"
+             x:DataType="vm:MatrixShellViewModel">
+
+    <DockPanel>
+        <!-- Persistent status bar -->
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource Surface100Brush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="12,8">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding Path}"
+                               Classes="data"
+                               Foreground="{StaticResource InkSecondaryBrush}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Tally}"
+                               Classes="stat-value-lg"
+                               Foreground="{StaticResource AccentTraceBrush}"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding DetectionFactor}"
+                               Classes="stat-value-lg"
+                               Foreground="{StaticResource AccentCyberBrush}"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="{Binding PersonaDamage}"
+                               Classes="stat-value-lg"
+                               Foreground="{StaticResource InkSecondaryBrush}"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="4" Text="{Binding DeckDamage}"
+                               Classes="stat-value-lg"
+                               Foreground="{StaticResource AccentIcBrush}"
+                               Margin="16,0,0,0" VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Pool row: each pool is a chip + refresh (↻) button. -->
+                <StackPanel Orientation="Horizontal" Spacing="6"
+                            IsVisible="{Binding SessionActive}">
+                    <Border BorderBrush="{StaticResource AccentKarmaBrush}"
+                            BorderThickness="1"
+                            Padding="0"
+                            CornerRadius="10"
+                            Background="{StaticResource Surface200Brush}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding HackingPool}"
+                                       Classes="stat-value"
+                                       Foreground="{StaticResource AccentKarmaBrush}"
+                                       Margin="8,2,4,2" VerticalAlignment="Center"/>
+                            <Button Content="↻"
+                                    Command="{Binding RefreshHackingPoolCommand}"
+                                    Padding="4,0"
+                                    Margin="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ToolTip.Tip="Refresh hacking pool"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border BorderBrush="{StaticResource AccentIcBrush}"
+                            BorderThickness="1"
+                            Padding="0"
+                            CornerRadius="10"
+                            Background="{StaticResource Surface200Brush}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding CombatPool}"
+                                       Classes="stat-value"
+                                       Foreground="{StaticResource AccentIcBrush}"
+                                       Margin="8,2,4,2" VerticalAlignment="Center"/>
+                            <Button Content="↻"
+                                    Command="{Binding RefreshCombatPoolCommand}"
+                                    Padding="4,0"
+                                    Margin="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ToolTip.Tip="Refresh combat pool"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border BorderBrush="{StaticResource AccentManaBrush}"
+                            BorderThickness="1"
+                            Padding="0"
+                            CornerRadius="10"
+                            Background="{StaticResource Surface200Brush}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding KarmaPool}"
+                                       Classes="stat-value"
+                                       Foreground="{StaticResource AccentManaBrush}"
+                                       Margin="8,2,4,2" VerticalAlignment="Center"/>
+                            <Button Content="↻"
+                                    Command="{Binding RefreshKarmaPoolCommand}"
+                                    Padding="4,0"
+                                    Margin="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    ToolTip.Tip="Refresh karma pool"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Running utilities chip row -->
+                <ItemsControl ItemsSource="{Binding RunningUtilities}"
+                              IsVisible="{Binding RunningUtilities.Count}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource AccentManaBrush}"
+                                    BorderThickness="1"
+                                    Margin="2,0"
+                                    Padding="6,2"
+                                    CornerRadius="10"
+                                    Background="{StaticResource Surface200Brush}">
+                                <TextBlock Text="{Binding}"
+                                           Classes="micro-label"
+                                           Foreground="{StaticResource AccentManaBrush}"/>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <TabControl Padding="12">
+            <TabItem Header="Decker">
+                <tabs:DeckerTabView DataContext="{Binding DeckerVm}"/>
+            </TabItem>
+            <TabItem Header="Connect">
+                <tabs:ConnectTabView DataContext="{Binding ConnectVm}"/>
+            </TabItem>
+            <TabItem Header="Host">
+                <tabs:HostTabView DataContext="{Binding HostVm}"/>
+            </TabItem>
+            <TabItem Header="Cybercombat"
+                     IsVisible="{Binding CybercombatTabVisible}">
+                <tabs:CybercombatTabView DataContext="{Binding CombatVm}"/>
+            </TabItem>
+            <TabItem Header="Security Sheaf (GM)">
+                <tabs:SecuritySheafTabView DataContext="{Binding SheafVm}"/>
+            </TabItem>
+            <TabItem Header="Log">
+                <tabs:LogTabView DataContext="{Binding LogVm}"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

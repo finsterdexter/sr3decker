@@ -1,0 +1,175 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.ConnectTabView"
+             x:DataType="vm:ConnectTabViewModel">
+
+    <ScrollViewer>
+        <StackPanel Spacing="16" Margin="8">
+
+            <TextBlock Text="Connect" Classes="page-title"/>
+            <TextBlock Text="Jack in, traverse grids, log on to a host."
+                       Classes="page-subtitle"/>
+
+            <!-- Path-visualization tree -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Current path" Classes="section-header"/>
+                    <TextBlock Text="Not jacked in."
+                               Classes="body-sm"
+                               Foreground="{StaticResource InkMutedBrush}"
+                               IsVisible="{Binding !IsJackedIn}"/>
+                    <ItemsControl ItemsSource="{Binding PathItems}"
+                                  IsVisible="{Binding IsJackedIn}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,2">
+                                    <TextBlock Grid.Column="0" Text="{Binding Order, StringFormat=#{0}}"
+                                               Classes="micro-label"
+                                               Foreground="{StaticResource InkMutedBrush}"
+                                               Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1"
+                                            BorderBrush="{StaticResource AccentCyberBrush}"
+                                            BorderThickness="1"
+                                            Padding="6,2"
+                                            CornerRadius="10"
+                                            Margin="0,0,8,0"
+                                            Background="{StaticResource Surface200Brush}">
+                                        <TextBlock Text="{Binding Kind}"
+                                                   Classes="micro-label"
+                                                   Foreground="{StaticResource AccentCyberBrush}"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="2" Text="{Binding Label}"
+                                               Classes="data"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Quick-start scenarios -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Quick-start scenario" Classes="section-header"/>
+                    <TextBlock Text="Bundled presets that jack in, set an entry LTG, and log on to a target host in one click."
+                               Classes="body-sm"
+                               Foreground="{StaticResource InkMutedBrush}"
+                               TextWrapping="Wrap"/>
+                    <ComboBox ItemsSource="{Binding Scenarios}"
+                              SelectedItem="{Binding SelectedScenario}"
+                              Width="520">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{Binding SelectedScenario.Description}"
+                               Classes="body-sm"
+                               Foreground="{StaticResource InkSecondaryBrush}"
+                               TextWrapping="Wrap"/>
+                    <Button Content="Load scenario" Command="{Binding LoadScenarioCommand}"
+                            Background="{StaticResource AccentCyberBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Step 1: Jack In -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="1. Jack In" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Jackpoint" Classes="micro-label" VerticalAlignment="Center"/>
+                        <ComboBox ItemsSource="{Binding JackpointOptions}"
+                                  SelectedItem="{Binding SelectedJackpoint}"
+                                  Width="280">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Name}"/>
+                                        <Run Text=" — value "/>
+                                        <Run Text="{Binding Value}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Entry LTG" Classes="micro-label" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding EntryLtgName}" Width="200"/>
+                        <ComboBox ItemsSource="{Binding SystemColors}"
+                                  SelectedItem="{Binding EntryLtgColor}" Width="120"/>
+                        <NumericUpDown Value="{Binding EntryLtgRating}"
+                                       Minimum="1" Maximum="15" Width="90"/>
+                    </StackPanel>
+                    <Button Content="Jack In" Command="{Binding JackInCommand}"
+                            Background="{StaticResource AccentCyberBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Step 2: Traverse -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="2. Traverse (optional)" Classes="section-header"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Target grid" Classes="micro-label" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding TraverseGridName}" Width="200"/>
+                        <ComboBox ItemsSource="{Binding GridScopes}"
+                                  SelectedItem="{Binding TraverseGridScope}" Width="100"/>
+                        <ComboBox ItemsSource="{Binding SystemColors}"
+                                  SelectedItem="{Binding TraverseGridColor}" Width="120"/>
+                        <NumericUpDown Value="{Binding TraverseGridRating}"
+                                       Minimum="1" Maximum="15" Width="90"/>
+                    </StackPanel>
+                    <Button Content="Traverse" Command="{Binding TraverseCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Step 3: Log On -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="3. Log On to Host" Classes="section-header"/>
+                    <ComboBox ItemsSource="{Binding HostOptions}"
+                              SelectedItem="{Binding SelectedHost}"
+                              Width="420">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Host.Name}"/>
+                                    <Run Text=" — "/>
+                                    <Run Text="{Binding Host.Color}"/>
+                                    <Run Text="-"/>
+                                    <Run Text="{Binding Host.SecurityRating}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Content="Log On" Command="{Binding LogOnCommand}"
+                                Background="{StaticResource AccentCyberBrush}"/>
+                        <Button Content="Log Off" Command="{Binding LogOffCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding Status}" Classes="body-sm"
+                       Foreground="{StaticResource InkSecondaryBrush}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
