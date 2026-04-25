@@ -14,7 +14,7 @@ namespace SR3Decker.Database.Connection;
 public sealed class SidecarDatabaseInitializer
 {
     /// <summary>Current schema version — bump when a new migration is added.</summary>
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     private readonly DatabaseOptions _options;
 

@@ -78,6 +78,7 @@ public sealed class SecuritySheafRunnerTests
             ComputerSkill = 5,
             Intelligence = 5,
             Reaction = 5,
+            Willpower = 5,
             Cyberdeck = new Cyberdeck
             {
                 Name = "Test Deck",

@@ -75,6 +75,7 @@ public sealed class OperationResolverCoverageTests
         var args = ctor.GetParameters().Select<System.Reflection.ParameterInfo, object>(p =>
             p.ParameterType == typeof(MatrixTestRunner) ? Runner :
             p.ParameterType == typeof(IRandomProvider) ? new SeededRandomProvider(42) :
+            p.ParameterType == typeof(DiceRoller) ? new DiceRoller(new SeededRandomProvider(42)) :
             throw new InvalidOperationException($"Unexpected ctor param {p.ParameterType} on {type.Name}")
         ).ToArray();
         return (IOperationResolver)ctor.Invoke(args);

@@ -11,9 +11,8 @@ using Program = SR3Decker.Data.Programs.Program;
 namespace SR3Decker.Avalonia.ViewModels.Tabs;
 
 /// <summary>
-/// Decker tab: pick a prebuilt cyberdeck from the catalog, adjust the four persona program
-/// ratings (Bod / Evasion / Masking / Sensor, each bounded by MPCP), assemble a utility
-/// loadout by name + rating, and build a <see cref="Decker"/> for the Connect tab.
+/// Decker tab: compact layout. Pick a deck, set persona programs with NumericUpDown,
+/// load utilities. Persona total is capped at MPCP × 3 (SR3 core p.206).
 /// </summary>
 public partial class DeckerTabViewModel : ViewModelBase
 {
@@ -32,17 +31,15 @@ public partial class DeckerTabViewModel : ViewModelBase
 
         Cyberdecks = new ObservableCollection<Cyberdeck>(_cyberdecks.All);
         ProgramNames = new ObservableCollection<string>(_programs.DistinctProgramNames());
-
-        SelectedCyberdeck = Cyberdecks.FirstOrDefault(d => d.Name.Contains("Novatech"));
         LoadedPrograms = new ObservableCollection<Program>();
 
         Name = "Jane Decker";
         ComputerSkill = 6;
         Intelligence = 6;
         Reaction = 4;
+        Willpower = 6;
 
-        // Persona defaults — OnSelectedCyberdeckChanged will re-sync after the initial ctor assignment.
-        if (SelectedCyberdeck is not null) ResetPersonaToMpcp(SelectedCyberdeck);
+        SelectedCyberdeck = Cyberdecks.FirstOrDefault(d => d.Name.Contains("Novatech"));
     }
 
     public ObservableCollection<Cyberdeck> Cyberdecks { get; }
@@ -54,6 +51,7 @@ public partial class DeckerTabViewModel : ViewModelBase
     [ObservableProperty] private int _computerSkill;
     [ObservableProperty] private int _intelligence;
     [ObservableProperty] private int _reaction;
+    [ObservableProperty] private int _willpower;
 
     [ObservableProperty] private int _personaBod;
     [ObservableProperty] private int _personaEvasion;
@@ -64,39 +62,65 @@ public partial class DeckerTabViewModel : ViewModelBase
     [ObservableProperty] private int _selectedProgramRating = 5;
     [ObservableProperty] private string? _importStatus;
 
-    public string MemorySummary => SelectedCyberdeck is null
-        ? "Pick a cyberdeck to see memory usage."
-        : $"Active Memory: {LoadedPrograms.Sum(p => p.SizeMp)} / {SelectedCyberdeck.ActiveMemory} Mp";
-
     public int HackingPool => ComputerSkill + Intelligence;
+    public int CombatPool => (ComputerSkill + Reaction) / 2;
     public int PersonaMaxRating => SelectedCyberdeck?.Mpcp ?? 12;
+    public int PersonaMaxTotal => (SelectedCyberdeck?.Mpcp ?? 12) * 3;
+    public int PersonaTotal => PersonaBod + PersonaEvasion + PersonaMasking + PersonaSensor;
+    public bool PersonaOverBudget => PersonaTotal > PersonaMaxTotal;
 
-    partial void OnComputerSkillChanged(int value) => OnPropertyChanged(nameof(HackingPool));
+    public string PersonaHint => $"Total {PersonaTotal} / {PersonaMaxTotal}  (each ≤ {PersonaMaxRating})";
+    public string DeckStats => SelectedCyberdeck is null
+        ? "No deck selected."
+        : $"MPCP {SelectedCyberdeck.Mpcp}  •  Hardening {SelectedCyberdeck.Hardening}  •  Active {SelectedCyberdeck.ActiveMemory} Mp  •  Storage {SelectedCyberdeck.StorageMemory} Mp  •  I/O {SelectedCyberdeck.IoSpeed}  •  RI {SelectedCyberdeck.ResponseIncrease}";
+
+    public string MemorySummary => SelectedCyberdeck is null
+        ? "—"
+        : $"{LoadedPrograms.Sum(p => p.SizeMp)} / {SelectedCyberdeck.ActiveMemory} Mp";
+
+    partial void OnComputerSkillChanged(int value)
+    {
+        OnPropertyChanged(nameof(HackingPool));
+        OnPropertyChanged(nameof(CombatPool));
+    }
+
     partial void OnIntelligenceChanged(int value) => OnPropertyChanged(nameof(HackingPool));
+    partial void OnReactionChanged(int value) => OnPropertyChanged(nameof(CombatPool));
 
     partial void OnSelectedCyberdeckChanged(Cyberdeck? value)
     {
         OnPropertyChanged(nameof(PersonaMaxRating));
+        OnPropertyChanged(nameof(PersonaMaxTotal));
+        OnPropertyChanged(nameof(PersonaHint));
+        OnPropertyChanged(nameof(DeckStats));
+        OnPropertyChanged(nameof(MemorySummary));
+
         if (value is not null)
         {
-            ResetPersonaToMpcp(value);
+            ResetPersonaToDefault(value);
         }
     }
 
-    // Clamp persona ratings to [1, MPCP] if the deck changes to one with a lower cap.
-    partial void OnPersonaBodChanged(int value) => _personaBod = Clamp(value);
-    partial void OnPersonaEvasionChanged(int value) => _personaEvasion = Clamp(value);
-    partial void OnPersonaMaskingChanged(int value) => _personaMasking = Clamp(value);
-    partial void OnPersonaSensorChanged(int value) => _personaSensor = Clamp(value);
+    partial void OnPersonaBodChanged(int value) => RefreshPersonaState();
+    partial void OnPersonaEvasionChanged(int value) => RefreshPersonaState();
+    partial void OnPersonaMaskingChanged(int value) => RefreshPersonaState();
+    partial void OnPersonaSensorChanged(int value) => RefreshPersonaState();
 
-    private int Clamp(int value) => Math.Clamp(value, 1, PersonaMaxRating);
-
-    private void ResetPersonaToMpcp(Cyberdeck deck)
+    private void RefreshPersonaState()
     {
-        PersonaBod = deck.Mpcp;
-        PersonaEvasion = deck.Mpcp;
-        PersonaMasking = deck.Mpcp;
-        PersonaSensor = deck.Mpcp;
+        OnPropertyChanged(nameof(PersonaTotal));
+        OnPropertyChanged(nameof(PersonaOverBudget));
+        OnPropertyChanged(nameof(PersonaHint));
+    }
+
+    private void ResetPersonaToDefault(Cyberdeck deck)
+    {
+        // Default: distribute MPCP × 3 evenly across four persona programs.
+        var perProgram = Math.Max(1, deck.Mpcp * 3 / 4);
+        PersonaBod = perProgram;
+        PersonaEvasion = perProgram;
+        PersonaMasking = perProgram;
+        PersonaSensor = perProgram;
     }
 
     public void AddProgram()
@@ -111,34 +135,32 @@ public partial class DeckerTabViewModel : ViewModelBase
         var program = _programs.GetByNameAndRating(SelectedProgramName, SelectedProgramRating);
         if (program is null)
         {
-            ImportStatus = $"Program '{SelectedProgramName}' rating {SelectedProgramRating} not found.";
+            ImportStatus = $"'{SelectedProgramName}' r{SelectedProgramRating} not found.";
             return;
         }
         if (LoadedPrograms.Any(p => p.Name == program.Name && p.Rating == program.Rating))
         {
-            ImportStatus = $"{program.Name} r{program.Rating} is already loaded.";
+            ImportStatus = $"{program.Name} r{program.Rating} already loaded.";
             return;
         }
 
         var used = LoadedPrograms.Sum(p => p.SizeMp);
         if (used + program.SizeMp > SelectedCyberdeck.ActiveMemory)
         {
-            ImportStatus = $"Not enough Active Memory — {program.SizeMp} Mp needed, {SelectedCyberdeck.ActiveMemory - used} Mp free.";
+            ImportStatus = $"Not enough memory — need {program.SizeMp} Mp, have {SelectedCyberdeck.ActiveMemory - used} Mp free.";
             return;
         }
 
         LoadedPrograms.Add(program);
-        ImportStatus = $"Loaded {program.Name} r{program.Rating} ({program.SizeMp} Mp). Active: {used + program.SizeMp}/{SelectedCyberdeck.ActiveMemory} Mp.";
+        OnPropertyChanged(nameof(MemorySummary));
+        ImportStatus = $"Loaded {program.Name} r{program.Rating}. Memory: {MemorySummary}.";
     }
 
     public void RemoveProgram(Program program)
     {
         LoadedPrograms.Remove(program);
-        if (SelectedCyberdeck is not null)
-        {
-            var used = LoadedPrograms.Sum(p => p.SizeMp);
-            ImportStatus = $"Unloaded {program.Name} r{program.Rating}. Active: {used}/{SelectedCyberdeck.ActiveMemory} Mp.";
-        }
+        OnPropertyChanged(nameof(MemorySummary));
+        ImportStatus = $"Unloaded {program.Name} r{program.Rating}. Memory: {MemorySummary}.";
     }
 
     [RelayCommand]
@@ -161,6 +183,7 @@ public partial class DeckerTabViewModel : ViewModelBase
         ComputerSkill = result.Decker.ComputerSkill;
         Intelligence = result.Decker.Intelligence;
         Reaction = result.Decker.Reaction;
+        Willpower = result.Decker.Willpower;
         SelectedCyberdeck = result.Decker.Cyberdeck;
         PersonaBod = result.Decker.Cyberdeck.PersonaBod;
         PersonaEvasion = result.Decker.Cyberdeck.PersonaEvasion;
@@ -183,8 +206,8 @@ public partial class DeckerTabViewModel : ViewModelBase
         ComputerSkill = decker.ComputerSkill;
         Intelligence = decker.Intelligence;
         Reaction = decker.Reaction;
+        Willpower = decker.Willpower;
 
-        // Match the saved cyberdeck to a catalog entry by name + MPCP.
         SelectedCyberdeck = Cyberdecks.FirstOrDefault(d =>
             d.Name == decker.Cyberdeck.Name && d.Mpcp == decker.Cyberdeck.Mpcp)
             ?? Cyberdecks.FirstOrDefault(d => d.Mpcp == decker.Cyberdeck.Mpcp)
@@ -210,8 +233,12 @@ public partial class DeckerTabViewModel : ViewModelBase
     public Decker? BuildDecker()
     {
         if (SelectedCyberdeck is null) return null;
-        // Project the VM's chosen persona ratings onto the picked cyberdeck record so the session
-        // uses the player's assignment rather than the catalog defaults.
+        if (PersonaOverBudget)
+        {
+            ImportStatus = $"Persona programs exceed budget ({PersonaTotal} / {PersonaMaxTotal}). Reduce ratings.";
+            return null;
+        }
+
         var deck = SelectedCyberdeck with
         {
             PersonaBod = PersonaBod,
@@ -225,8 +252,9 @@ public partial class DeckerTabViewModel : ViewModelBase
             ComputerSkill = ComputerSkill,
             Intelligence = Intelligence,
             Reaction = Reaction,
+            Willpower = Willpower,
             KarmaPoolMax = 1,
-            CombatPoolMax = (ComputerSkill + Reaction) / 2,
+            CombatPoolMax = CombatPool,
             Cyberdeck = deck,
             LoadedPrograms = LoadedPrograms.ToList(),
         };

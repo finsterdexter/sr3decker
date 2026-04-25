@@ -40,6 +40,7 @@ namespace SR3Decker.Simulation.Session;
 [JsonSerializable(typeof(RollSnapshot))]
 [JsonSerializable(typeof(ConditionMonitor))]
 [JsonSerializable(typeof(HostKnowledge))]
+[JsonSerializable(typeof(Dictionary<int, int>))]
 public sealed partial class MatrixSessionJsonContext : JsonSerializerContext
 {
 }

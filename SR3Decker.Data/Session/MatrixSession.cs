@@ -16,6 +16,7 @@ public sealed class MatrixSession
 
     public List<PathSegment> Path { get; init; } = new();
     public Dictionary<int, int> HostTallies { get; init; } = new();
+    public Dictionary<int, int> GridTallies { get; init; } = new();
     public Dictionary<int, HostKnowledge> HostKnowledge { get; init; } = new();
     public HashSet<int> CrashedHostIds { get; init; } = new();
     public List<IcInstance> ActiveIc { get; init; } = new();
@@ -44,7 +45,19 @@ public sealed class MatrixSession
     /// <summary>Trace-to-real-world accumulation from Triangulate / Trace MXP Address ops.</summary>
     public int RealWorldTraceProgress { get; set; }
 
+    /// <summary>True when proactive IC has spotted the decker and is waiting for user acknowledgment.</summary>
+    public bool PendingCybercombat { get; set; }
+
+    /// <summary>IC instances that triggered the pending cybercombat state.</summary>
+    public List<IcInstance> PendingCombatIc { get; init; } = new();
+
     public Host? CurrentHost => Path.OfType<HostSegment>().LastOrDefault(seg => seg.ExitedAt is null)?.Host;
     public Grid? CurrentGrid => Path.OfType<GridSegment>().LastOrDefault(seg => seg.ExitedAt is null)?.Grid;
-    public int CurrentTally => CurrentHost is { } h && HostTallies.TryGetValue(h.Id, out var t) ? t : 0;
+    public int CurrentTally => CurrentHost is { } h && HostTallies.TryGetValue(h.Id, out var ht) ? ht
+        : CurrentGrid is { } g && GridTallies.TryGetValue(g.Id, out var gt) ? gt
+        : 0;
+
+    public MatrixLocation CurrentLocation => CurrentHost is not null ? MatrixLocation.Host
+        : CurrentGrid is not null ? MatrixLocation.Grid
+        : MatrixLocation.Offline;
 }

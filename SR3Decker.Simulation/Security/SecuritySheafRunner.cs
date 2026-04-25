@@ -53,6 +53,7 @@ public sealed class SecuritySheafRunner
                 {
                     Definition = definition,
                     Rating = step.IcRating ?? 4,
+                    IsVisibleToDecker = false,
                 };
                 ic.ConditionMonitor.TrackSize = ic.Rating;
                 session.ActiveIc.Add(ic);

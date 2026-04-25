@@ -88,7 +88,7 @@ public sealed class CrossDisciplineTests
     private static Decker BuildDecker(int reaction = 5, int ioSpeed = 240) => new()
     {
         Name = "CrossDiscipline",
-        ComputerSkill = 5, Intelligence = 5, Reaction = reaction,
+        ComputerSkill = 5, Intelligence = 5, Reaction = reaction, Willpower = 5,
         KarmaPoolMax = 1, CombatPoolMax = 5,
         Cyberdeck = new Cyberdeck
         {

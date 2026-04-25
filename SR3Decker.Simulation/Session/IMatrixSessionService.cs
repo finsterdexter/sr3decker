@@ -43,6 +43,12 @@ public interface IMatrixSessionService
     CombatAttackResult DeckerDefend(int combatPoolSpend);
     CombatParticipant? AdvanceCombatActor();
     void EndCombatRound();
+
+    /// <summary>Attack a spotted IC outside of turn-based cybercombat (single opposed roll).</summary>
+    CombatAttackResult SurgicalAttack(IcInstance target, int attackUtilityRating, int combatPoolSpend);
+
+    /// <summary>Acknowledge pending cybercombat, roll initiative, and return the combat state.</summary>
+    CombatState AcknowledgeCybercombat();
 }
 
 /// <summary>Groups the IC action results from one round for easier UI display.</summary>

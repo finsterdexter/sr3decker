@@ -27,6 +27,7 @@ public enum SystemOperationKind
     LocateFrame,
     LocateHost,
     LocateIc,
+    LocatePltg,
     LocateSlave,
     LogonToHost,
     LogonToLtg,

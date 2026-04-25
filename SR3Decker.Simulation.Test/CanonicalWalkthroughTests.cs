@@ -97,13 +97,22 @@ public sealed class CanonicalWalkthroughTests : IDisposable
         });
         Assert.NotNull(downloadResult.MatrixRoll);
 
-        // Graceful Logoff (no IC active → no roll, just succeeds).
+        // Graceful Logoff — with correct tally rules IC may have spawned.
         var logoff = service.ExecuteOperation(new OperationRequest
         {
             Kind = SystemOperationKind.GracefulLogoff,
             Utility = browse,
         });
-        Assert.True(logoff.Succeeded, logoff.Summary);
+        if (!logoff.Succeeded)
+        {
+            // IC is active — jack out instead.
+            var jackOut = service.ExecuteOperation(new OperationRequest
+            {
+                Kind = SystemOperationKind.JackOut,
+                Utility = browse,
+            });
+            Assert.True(jackOut.Succeeded, jackOut.Summary);
+        }
 
         // Now formally log off the host (UI button Log Off).
         service.LogOff(blueHost);
@@ -153,6 +162,8 @@ public sealed class CanonicalWalkthroughTests : IDisposable
         }
 
         Assert.NotEmpty(service.Session.ActiveIc);
+        Assert.True(service.Session.PendingCybercombat, "Expected pending cybercombat after proactive IC spots decker.");
+        service.AcknowledgeCybercombat();
         Assert.NotNull(service.Combat.State);
         Assert.Contains(service.Session.Log, l => l.Message.Contains("Sheaf step triggered"));
         Assert.Contains(service.Session.Log, l => l.Message.Contains("Cybercombat engaged"));
@@ -169,6 +180,7 @@ public sealed class CanonicalWalkthroughTests : IDisposable
         ComputerSkill = 6,
         Intelligence = 6,
         Reaction = 4,
+        Willpower = 6,
         KarmaPoolMax = 3,
         CombatPoolMax = 6,
         Cyberdeck = new Cyberdeck

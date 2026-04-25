@@ -41,8 +41,7 @@ public sealed class HeadlessAppSmokeTests
             Assert.Equal(700, window.MinHeight);
             Assert.NotNull(vm!.Shell);
             Assert.NotNull(vm.Shell.DeckerVm);
-            Assert.NotNull(vm.Shell.ConnectVm);
-            Assert.NotNull(vm.Shell.HostVm);
+            Assert.NotNull(vm.Shell.MatrixVm);
             Assert.NotNull(vm.Shell.CombatVm);
             Assert.NotNull(vm.Shell.SheafVm);
             Assert.NotNull(vm.Shell.LogVm);

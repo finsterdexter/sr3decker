@@ -18,27 +18,26 @@ public partial class MatrixShellViewModel : ViewModelBase
     public MatrixShellViewModel(
         IMatrixSessionService session,
         DeckerTabViewModel deckerVm,
-        ConnectTabViewModel connectVm,
-        HostTabViewModel hostVm,
+        MatrixTabViewModel matrixVm,
         CybercombatTabViewModel combatVm,
         SecuritySheafTabViewModel sheafVm,
         LogTabViewModel logVm)
     {
         _session = session;
         DeckerVm = deckerVm;
-        ConnectVm = connectVm;
-        HostVm = hostVm;
+        MatrixVm = matrixVm;
         CombatVm = combatVm;
         SheafVm = sheafVm;
         LogVm = logVm;
+
+        CombatVm.RequestSwitchToMatrixTab += (_, _) => SelectedTabIndex = 1; // Matrix tab
 
         _session.SessionChanged += (_, _) => RefreshStatusBar();
         RefreshStatusBar();
     }
 
     public DeckerTabViewModel DeckerVm { get; }
-    public ConnectTabViewModel ConnectVm { get; }
-    public HostTabViewModel HostVm { get; }
+    public MatrixTabViewModel MatrixVm { get; }
     public CybercombatTabViewModel CombatVm { get; }
     public SecuritySheafTabViewModel SheafVm { get; }
     public LogTabViewModel LogVm { get; }
@@ -53,6 +52,7 @@ public partial class MatrixShellViewModel : ViewModelBase
     [ObservableProperty] private string _deckDamage = "Deck: 0/10";
     [ObservableProperty] private bool _cybercombatTabVisible;
     [ObservableProperty] private bool _sessionActive;
+    [ObservableProperty] private int _selectedTabIndex;
 
     /// <summary>Active masking/running utilities — rendered as a chip row in the status bar.</summary>
     public ObservableCollection<string> RunningUtilities { get; } = new();

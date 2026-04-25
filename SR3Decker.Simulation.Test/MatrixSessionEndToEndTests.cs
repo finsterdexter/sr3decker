@@ -117,6 +117,7 @@ public sealed class MatrixSessionEndToEndTests : IDisposable
         ComputerSkill = 6,
         Intelligence = 6,
         Reaction = 4,
+        Willpower = 6,
         KarmaPoolMax = 1,
         CombatPoolMax = 5,
         Cyberdeck = new Cyberdeck

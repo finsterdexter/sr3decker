@@ -79,7 +79,7 @@ public abstract class OperationResolverBase : IOperationResolver
             Label = $"System Test vs DF {context.Session.DetectionFactor}",
         });
 
-        var tallyDelta = Math.Max(0, systemRoll.Successes - matrixRoll.Successes) + context.Spec.TallyModifier;
+        var tallyDelta = systemRoll.Successes + context.Spec.TallyModifier;
         var succeeded = matrixRoll.Successes > systemRoll.Successes;
 
         return new OperationResult

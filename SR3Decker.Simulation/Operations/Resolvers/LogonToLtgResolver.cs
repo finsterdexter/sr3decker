@@ -47,7 +47,7 @@ public sealed class LogonToLtgResolver : OperationResolverBase
             Label = $"LTG system test vs DF {context.Session.DetectionFactor}",
         });
 
-        var tallyDelta = Math.Max(0, systemRoll.Successes - matrixRoll.Successes);
+        var tallyDelta = systemRoll.Successes;
         var succeeded = matrixRoll.Successes > systemRoll.Successes;
 
         return new OperationResult

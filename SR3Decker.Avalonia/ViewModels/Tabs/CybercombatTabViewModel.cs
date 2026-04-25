@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SR3Decker.Avalonia.Services.Dialogs;
 using SR3Decker.Data.Ic;
+using SR3Decker.Data.Session;
 using SR3Decker.Simulation.Combat;
 using SR3Decker.Simulation.Session;
 using Program = SR3Decker.Data.Programs.Program;
@@ -12,21 +14,27 @@ namespace SR3Decker.Avalonia.ViewModels.Tabs;
 public partial class CybercombatTabViewModel : ViewModelBase
 {
     private readonly IMatrixSessionService _session;
+    private readonly IDialogService _dialogs;
+    private bool _wasInCombat;
+    private int _lastLogCount;
 
-    public CybercombatTabViewModel(IMatrixSessionService session)
+    public CybercombatTabViewModel(IMatrixSessionService session, IDialogService dialogs)
     {
         _session = session;
+        _dialogs = dialogs;
         _session.SessionChanged += (_, _) => RefreshFromSession();
         InitiativeOrder = new ObservableCollection<CombatParticipant>();
         ActiveIc = new ObservableCollection<IcInstance>();
         AttackTargets = new ObservableCollection<IcInstance>();
         AvailableAttackUtilities = new ObservableCollection<Program>();
+        CombatLog = new ObservableCollection<LogEntry>();
     }
 
     public ObservableCollection<CombatParticipant> InitiativeOrder { get; }
     public ObservableCollection<IcInstance> ActiveIc { get; }
     public ObservableCollection<IcInstance> AttackTargets { get; }
     public ObservableCollection<Program> AvailableAttackUtilities { get; }
+    public ObservableCollection<LogEntry> CombatLog { get; }
 
     [ObservableProperty] private IcInstance? _selectedTarget;
     [ObservableProperty] private Program? _selectedAttackUtility;
@@ -46,6 +54,9 @@ public partial class CybercombatTabViewModel : ViewModelBase
     [ObservableProperty] private int _deckBoxesMax = 10;
     [ObservableProperty] private string? _deckWoundLabel;
     [ObservableProperty] private string? _deckConditionLabel;
+
+    /// <summary>Fired when combat ends so the shell can switch back to the Matrix tab.</summary>
+    public event EventHandler? RequestSwitchToMatrixTab;
 
     [RelayCommand]
     private void StartCombat()
@@ -130,7 +141,16 @@ public partial class CybercombatTabViewModel : ViewModelBase
         try
         {
             var session = _session.Session;
-            InCombat = _session.Combat.State is not null;
+            var inCombatNow = _session.Combat.State is not null;
+
+            // Detect combat end transition.
+            if (_wasInCombat && !inCombatNow)
+            {
+                _ = ShowCombatEndedAsync();
+            }
+            _wasInCombat = inCombatNow;
+
+            InCombat = inCombatNow;
             CombatPoolRemaining = session.CombatPoolRemaining;
             TraceProgress = session.RealWorldTraceProgress;
 
@@ -175,12 +195,30 @@ public partial class CybercombatTabViewModel : ViewModelBase
                 CurrentActorLabel = "Not in combat.";
                 RoundLabel = "";
             }
+
+            // Sync combat log from session entries tagged "Combat".
+            var log = session.Log;
+            for (var i = _lastLogCount; i < log.Count; i++)
+            {
+                if (string.Equals(log[i].Category, "Combat", StringComparison.OrdinalIgnoreCase))
+                {
+                    CombatLog.Add(log[i]);
+                }
+            }
+            _lastLogCount = log.Count;
         }
         catch (InvalidOperationException)
         {
             InCombat = false;
             CurrentActorLabel = "No session.";
+            _wasInCombat = false;
         }
+    }
+
+    private async Task ShowCombatEndedAsync()
+    {
+        await _dialogs.ShowMessageAsync("Combat Ended", "All IC have been neutralized. Combat is over.");
+        RequestSwitchToMatrixTab?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

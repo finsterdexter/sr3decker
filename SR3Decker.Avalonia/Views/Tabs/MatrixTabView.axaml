@@ -1,0 +1,337 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SR3Decker.Avalonia.ViewModels.Tabs"
+             x:Class="SR3Decker.Avalonia.Views.Tabs.MatrixTabView"
+             x:DataType="vm:MatrixTabViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="12">
+
+        <!-- Header: only visible when jacked in -->
+        <Border Grid.Row="0"
+                Background="{StaticResource Surface100Brush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="12"
+                Margin="0,0,0,8"
+                IsVisible="{Binding IsJackedIn}">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding PathSummary}"
+                           Classes="data"
+                           Foreground="{StaticResource InkSecondaryBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding TallyText}"
+                           Classes="stat-value"
+                           Foreground="{StaticResource AccentTraceBrush}"
+                           Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2" Text="{Binding DetectionFactorText}"
+                           Classes="stat-value"
+                           Foreground="{StaticResource AccentCyberBrush}"
+                           Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Main Viewport -->
+        <Border Grid.Row="1"
+                Background="{StaticResource Surface100Brush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <Panel>
+
+            <!-- Offline Viewport -->
+            <Grid IsVisible="{Binding ShowOfflineView}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+                    <TextBlock Text="OFFLINE" Classes="page-title" Foreground="{StaticResource InkMutedBrush}"/>
+                    <TextBlock Text="Configure your decker, then Jack In to enter the Matrix."
+                               Classes="body-sm"
+                               Foreground="{StaticResource InkSecondaryBrush}"
+                               TextAlignment="Center"/>
+
+                    <StackPanel Spacing="8" MaxWidth="480">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Jackpoint" Classes="micro-label" VerticalAlignment="Center" Width="80"/>
+                            <ComboBox ItemsSource="{Binding JackpointOptions}"
+                                      SelectedItem="{Binding SelectedJackpoint}"
+                                      Width="360"
+                                      VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Name}"/><Run Text=" — value "/><Run Text="{Binding Value}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Entry LTG" Classes="micro-label" VerticalAlignment="Center" Width="80"/>
+                            <ComboBox ItemsSource="{Binding EntryGridOptions}"
+                                      SelectedItem="{Binding SelectedEntryGrid}"
+                                      Width="360"
+                                      VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Name}"/><Run Text=" — "/><Run Text="{Binding Color}"/><Run Text="-"/><Run Text="{Binding SecurityRating}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <Button Content="Jack In"
+                                Command="{Binding JackInCommand}"
+                                Background="{StaticResource AccentCyberBrush}"
+                                HorizontalAlignment="Center"
+                                Width="200"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Grid Viewport -->
+            <Grid IsVisible="{Binding ShowGridView}" Margin="16">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Grid Navigation" Classes="page-title"/>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Quick Actions" Classes="section-header"/>
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="Locate Host" Command="{Binding ExecuteOperationByKindCommand}" CommandParameter="LocateHost" Classes="compact" Margin="0,0,6,6"/>
+                            <Button Content="Locate PLTG" Command="{Binding ExecuteOperationByKindCommand}" CommandParameter="LocatePltg" Classes="compact" Margin="0,0,6,6"/>
+                            <Button Content="Make Comcall" Command="{Binding ExecuteOperationByKindCommand}" CommandParameter="MakeComcall" Classes="compact" Margin="0,0,6,6"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Traverse" Classes="section-header"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox ItemsSource="{Binding GridOptions}"
+                                      SelectedItem="{Binding SelectedTraverseGrid}"
+                                      Width="320"
+                                      VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Name}"/><Run Text=" — "/><Run Text="{Binding Color}"/><Run Text="-"/><Run Text="{Binding SecurityRating}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Content="Traverse" Command="{Binding TraverseCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Host" Classes="section-header"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox ItemsSource="{Binding HostOptions}"
+                                      SelectedItem="{Binding SelectedHost}"
+                                      Width="360"
+                                      VerticalAlignment="Center">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Host.Name}"/><Run Text=" — "/><Run Text="{Binding Host.Color}"/><Run Text="-"/><Run Text="{Binding Host.SecurityRating}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasLocatedHost}">
+                            <Button Content="Log On" Command="{Binding LogOnCommand}"
+                                    Background="{StaticResource AccentCyberBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="Locate the host first to enable log on."
+                                   Classes="body-sm"
+                                   Foreground="{StaticResource InkMutedBrush}"
+                                   IsVisible="{Binding !HasLocatedHost}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Generate" Classes="micro-label" VerticalAlignment="Center"/>
+                            <ComboBox ItemsSource="{Binding SystemColors}"
+                                      SelectedItem="{Binding GeneratedHostColor}" Width="120"/>
+                            <ComboBox ItemsSource="{Binding HostArchetypeOptions}"
+                                      SelectedItem="{Binding GeneratedHostArchetype}" Width="140"/>
+                            <Button Content="Generate Host" Command="{Binding GenerateHostCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+
+            <!-- Host Viewport -->
+            <Grid IsVisible="{Binding ShowHostView}" Margin="16">
+                <ScrollViewer>
+                    <StackPanel Spacing="12">
+
+                        <!-- Host header -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding HostSummary}" Classes="stat-value-lg"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{Binding SubsystemReadouts}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource BorderDefaultBrush}"
+                                                    BorderThickness="1"
+                                                    Margin="3"
+                                                    Padding="6,3"
+                                                    CornerRadius="4"
+                                                    Background="{StaticResource Surface200Brush}">
+                                                <TextBlock Text="{Binding Display}" Classes="data"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- Icons -->
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Icons Present" Classes="section-header"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{Binding IconRow}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding $parent[UserControl].((vm:MatrixTabViewModel)DataContext).SelectIcCommand, FallbackValue={x:Null}}"
+                                                    CommandParameter="{Binding}"
+                                                    Classes="compact"
+                                                    Margin="3"
+                                                    Padding="6,3">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <TextBlock Text="{Binding Name}" Classes="data"
+                                                               Foreground="{Binding IsDecker, Converter={StaticResource BoolToBrushConverter}}"/>
+                                                    <TextBlock Text="{Binding VisibilityState}" Classes="micro-label"
+                                                               IsVisible="{Binding IsHostile}"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </WrapPanel>
+
+                            <!-- Selected IC actions -->
+                            <StackPanel Spacing="8" IsVisible="{Binding ShowIcActionPanel}">
+                                <TextBlock Text="{Binding SelectedIc.Definition.DisplayName, StringFormat='Selected: {0}'}" Classes="section-header"/>
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Attack" Command="{Binding AttackSelectedIcCommand}" Classes="compact" Margin="0,0,6,6" Background="{StaticResource AccentIcBrush}"/>
+                                    <Button Content="Start Combat" Command="{Binding StartCombatWithSelectedIcCommand}" Classes="compact" Margin="0,0,6,6" IsVisible="{Binding PendingCybercombat}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Paydata -->
+                        <StackPanel Spacing="6" IsVisible="{Binding Paydata.Count}">
+                            <TextBlock Text="Paydata Discovered" Classes="section-header"/>
+                            <ItemsControl ItemsSource="{Binding Paydata}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,2">
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding SizeMp, StringFormat={}{0} Mp}"
+                                                       Classes="micro-label" Margin="12,0,0,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding EncryptionRating, StringFormat=Enc {0}}"
+                                                       Classes="micro-label" Margin="12,0,0,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding StreetValueNuyen, StringFormat=¥{0:N0}}"
+                                                       Classes="stat-value" Foreground="{StaticResource AccentNuyenBrush}"
+                                                       Margin="12,0,0,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Cybercombat banner -->
+                        <Border Background="{StaticResource Surface200Brush}"
+                                BorderBrush="{StaticResource AccentIcBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="12"
+                                IsVisible="{Binding PendingCybercombat}">
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="⚠️" FontSize="16" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Hostile IC detected!" Classes="stat-value-lg" Foreground="{StaticResource AccentIcBrush}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding PendingCombatText}" Classes="body-sm"/>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Enter Cybercombat" Command="{Binding EnterCybercombatCommand}"
+                                            Background="{StaticResource AccentIcBrush}"/>
+                                    <Button Content="Jack Out" Command="{Binding LogOffCommand}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Actions -->
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Actions" Classes="section-header"/>
+
+                            <ItemsControl ItemsSource="{Binding AvailableOperations}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding DisplayName}"
+                                                Command="{Binding $parent[UserControl].((vm:MatrixTabViewModel)DataContext).ExecuteOperationCommand, FallbackValue={x:Null}}"
+                                                CommandParameter="{Binding}"
+                                                Margin="3"
+                                                ToolTip.Tip="{Binding Description}"
+                                                Classes="compact"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Utility" Classes="micro-label" VerticalAlignment="Center"/>
+                                <ComboBox ItemsSource="{Binding UtilityOptions}"
+                                          SelectedItem="{Binding SelectedUtility}"
+                                          Width="260"
+                                          VerticalAlignment="Center">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <Run Text="{Binding Name}"/><Run Text=" r"/><Run Text="{Binding Rating}"/>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <TextBlock Text="Pool" Classes="micro-label" VerticalAlignment="Center"/>
+                                <NumericUpDown Value="{Binding HackingPoolSpend}"
+                                               Minimum="0" Maximum="30"
+                                               Width="85"
+                                               VerticalAlignment="Center"
+                                               HorizontalContentAlignment="Center"
+                                               VerticalContentAlignment="Center"
+                                               TextAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Button Content="Graceful Logoff" Command="{Binding LogOffCommand}"/>
+                                <Button Content="Resolve IC Turn" Command="{Binding ResolveIcTurnCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+            </Panel>
+        </Border>
+
+        <!-- Status line -->
+        <TextBlock Grid.Row="2"
+                   Text="{Binding LastResult}"
+                   Classes="body-sm"
+                   Foreground="{StaticResource InkSecondaryBrush}"
+                   Margin="0,8,0,0"/>
+    </Grid>
+</UserControl>

@@ -121,8 +121,7 @@ public partial class DiceRollDialogViewModel : ViewModelBase
 
         SuccessCount = matrixResult.Successes;
         Succeeded = matrixResult.Successes > HostSuccessCount;
-        TallyDelta = Math.Max(0, HostSuccessCount - matrixResult.Successes)
-            + Request.TallyModifierFromOperation;
+        TallyDelta = HostSuccessCount + Request.TallyModifierFromOperation;
 
         ResultSummary = matrixResult.IsCriticalFailure
             ? $"Critical failure — all {matrixResult.Dice.Count} dice rolled 1."

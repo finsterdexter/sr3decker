@@ -1,4 +1,5 @@
 using SR3Decker.Data.Ic;
+using SR3Decker.Data.Session;
 
 namespace SR3Decker.Simulation.Combat;
 
@@ -16,6 +17,7 @@ public sealed class CombatParticipant
     public int InitiativeRemaining { get; set; }
     public int CombatPoolRemaining { get; set; }
     public bool HasActedThisPhase { get; set; }
+    public RollSnapshot? InitiativeRollSnapshot { get; set; }
 
     public override string ToString() =>
         IsDecker ? $"Decker ({Name})" : $"{Ic?.Definition.DisplayName ?? Name} r{Ic?.Rating ?? 0}";

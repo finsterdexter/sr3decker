@@ -127,15 +127,12 @@
             </StackPanel>
         </Border>
 
-        <TabControl Padding="12">
+        <TabControl Padding="12" SelectedIndex="{Binding SelectedTabIndex}">
             <TabItem Header="Decker">
                 <tabs:DeckerTabView DataContext="{Binding DeckerVm}"/>
             </TabItem>
-            <TabItem Header="Connect">
-                <tabs:ConnectTabView DataContext="{Binding ConnectVm}"/>
-            </TabItem>
-            <TabItem Header="Host">
-                <tabs:HostTabView DataContext="{Binding HostVm}"/>
+            <TabItem Header="Matrix">
+                <tabs:MatrixTabView DataContext="{Binding MatrixVm}"/>
             </TabItem>
             <TabItem Header="Cybercombat"
                      IsVisible="{Binding CybercombatTabVisible}">

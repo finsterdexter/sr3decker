@@ -80,9 +80,8 @@ public partial class App : Application
         services.AddSingleton<ScenarioCatalog>();
         services.AddSingleton<IRulebookLinkService, RulebookLinkService>();
 
-        services.AddTransient<DeckerTabViewModel>();
-        services.AddTransient<ConnectTabViewModel>();
-        services.AddTransient<HostTabViewModel>();
+        services.AddSingleton<DeckerTabViewModel>();
+        services.AddTransient<MatrixTabViewModel>();
         services.AddTransient<CybercombatTabViewModel>();
         services.AddTransient<LogTabViewModel>();
         services.AddTransient<SecuritySheafTabViewModel>();

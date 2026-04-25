@@ -16,6 +16,7 @@ public static class SimulationServiceCollectionExtensions
         services.AddSingleton<IRandomProvider, DefaultRandomProvider>();
         services.AddSingleton<DiceRoller>();
         services.AddSingleton<MatrixTestRunner>();
+        services.AddSingleton<IcSensorTestRunner>();
         services.AddSingleton<SecuritySheafRunner>();
 
         RegisterAllOperationResolvers(services);

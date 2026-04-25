@@ -108,6 +108,7 @@ public sealed class Sr3GenImportService : ISr3GenImportService
             ComputerSkill = computerSkill,
             Intelligence = intelligence,
             Reaction = reaction,
+            Willpower = 6,
             KarmaPoolMax = 1,
             CombatPoolMax = (computerSkill + reaction) / 2,
             Cyberdeck = deck,

@@ -28,7 +28,7 @@ public sealed class CybercombatController
     {
         var state = new CombatState();
 
-        var deckerInit = RollDeckerInitiative(session);
+        var (deckerInit, deckerRoll) = RollDeckerInitiative(session);
         var deckerPool = session.CombatPoolRemaining;
         state.Participants.Add(new CombatParticipant
         {
@@ -37,11 +37,12 @@ public sealed class CybercombatController
             InitiativeRolled = deckerInit,
             InitiativeRemaining = deckerInit,
             CombatPoolRemaining = deckerPool,
+            InitiativeRollSnapshot = deckerRoll.ToSnapshot(),
         });
 
         foreach (var ic in session.ActiveIc.Where(i => !i.Crashed))
         {
-            var init = RollIcInitiative(ic);
+            var (init, icRoll) = RollIcInitiative(ic);
             state.Participants.Add(new CombatParticipant
             {
                 Name = ic.Definition.DisplayName,
@@ -50,6 +51,7 @@ public sealed class CybercombatController
                 InitiativeRolled = init,
                 InitiativeRemaining = init,
                 CombatPoolRemaining = 0,
+                InitiativeRollSnapshot = icRoll.ToSnapshot(),
             });
         }
 
@@ -158,8 +160,10 @@ public sealed class CybercombatController
         foreach (var p in State.Participants)
         {
             p.HasActedThisPhase = false;
-            p.InitiativeRolled = p.IsDecker ? RollDeckerInitiative(session) : RollIcInitiative(p.Ic!);
-            p.InitiativeRemaining = p.InitiativeRolled;
+            var (init, roll) = p.IsDecker ? RollDeckerInitiative(session) : RollIcInitiative(p.Ic!);
+            p.InitiativeRolled = init;
+            p.InitiativeRemaining = init;
+            p.InitiativeRollSnapshot = roll.ToSnapshot();
             if (p.IsDecker)
             {
                 p.CombatPoolRemaining = session.Decker.CombatPoolMax;
@@ -179,7 +183,7 @@ public sealed class CybercombatController
             .FirstOrDefault();
     }
 
-    private int RollDeckerInitiative(MatrixSession session)
+    private (int Initiative, RollResult Roll) RollDeckerInitiative(MatrixSession session)
     {
         // SR3 core p.223: Matrix init = Reaction + (1 + Response Increase) d6.
         var dice = 1 + session.Decker.Cyberdeck.ResponseIncrease;
@@ -189,10 +193,10 @@ public sealed class CybercombatController
             baseDice: dice,
             label: "Decker initiative");
         // Sum the raw faces, not successes.
-        return session.Decker.Reaction + roll.Dice.Sum(d => d.FinalValue);
+        return (session.Decker.Reaction + roll.Dice.Sum(d => d.FinalValue), roll);
     }
 
-    private int RollIcInitiative(IcInstance ic)
+    private (int Initiative, RollResult Roll) RollIcInitiative(IcInstance ic)
     {
         // Gray/Black IC roll more initiative dice (core p.226).
         var dice = ic.Definition.Class switch
@@ -206,7 +210,7 @@ public sealed class CybercombatController
             targetNumber: 2,
             baseDice: dice,
             label: $"{ic.Definition.DisplayName} initiative");
-        return ic.Rating + roll.Dice.Sum(d => d.FinalValue);
+        return (ic.Rating + roll.Dice.Sum(d => d.FinalValue), roll);
     }
 
     private void EnsureDeckerActor()

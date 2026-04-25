@@ -12,14 +12,18 @@ namespace SR3Decker.Avalonia.Services.SessionPersistence;
 /// </summary>
 public sealed class MatrixFileService : IMatrixFileService
 {
-    private static readonly JsonSerializerOptions Options = BuildOptions();
+    private static readonly MatrixSessionJsonContext Context = new(
+        new JsonSerializerOptions(MatrixSessionJsonContext.Default.Options)
+        {
+            WriteIndented = true,
+        });
 
     public string? CurrentFilePath { get; private set; }
 
     public async Task SaveAsync(string path, MatrixSession session, CancellationToken ct = default)
     {
         await using var stream = File.Create(path);
-        await JsonSerializer.SerializeAsync(stream, session, typeof(MatrixSession), new MatrixSessionJsonContext(Options), ct);
+        await JsonSerializer.SerializeAsync(stream, session, typeof(MatrixSession), Context, ct);
         CurrentFilePath = path;
     }
 
@@ -27,13 +31,8 @@ public sealed class MatrixFileService : IMatrixFileService
     {
         await using var stream = File.OpenRead(path);
         var session = (MatrixSession?)await JsonSerializer.DeserializeAsync(
-            stream, typeof(MatrixSession), new MatrixSessionJsonContext(Options), ct);
+            stream, typeof(MatrixSession), Context, ct);
         CurrentFilePath = path;
         return session is null ? null : new MatrixSessionSnapshot(session);
     }
-
-    private static JsonSerializerOptions BuildOptions() => new(MatrixSessionJsonContext.Default.Options)
-    {
-        ReferenceHandler = ReferenceHandler.Preserve,
-    };
 }

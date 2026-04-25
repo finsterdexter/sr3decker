@@ -14,6 +14,7 @@ public sealed record Decker
     public required int ComputerSkill { get; init; }
     public required int Intelligence { get; init; }
     public required int Reaction { get; init; }
+    public required int Willpower { get; init; }
 
     public int KarmaPoolMax { get; init; }
     public int CombatPoolMax { get; init; }

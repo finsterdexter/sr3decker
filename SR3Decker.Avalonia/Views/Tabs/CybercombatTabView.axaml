@@ -177,6 +177,31 @@
                 </StackPanel>
             </Border>
 
+            <!-- Combat log -->
+            <Border Background="{StaticResource Surface100Brush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Combat Log" Classes="section-header"/>
+                    <ScrollViewer MaxHeight="300">
+                        <ItemsControl ItemsSource="{Binding CombatLog}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="2" Margin="0,2">
+                                        <TextBlock Classes="body-sm"
+                                                   Foreground="{StaticResource InkSecondaryBrush}">
+                                            <Run Text="["/><Run Text="{Binding Timestamp, StringFormat={}{0:HH:mm:ss}}"/><Run Text="] "/>
+                                            <Run Text="{Binding Message}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="{Binding LastAction}" Classes="body"/>
         </StackPanel>
     </ScrollViewer>

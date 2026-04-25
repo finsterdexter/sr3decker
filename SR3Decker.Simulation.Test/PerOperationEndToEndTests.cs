@@ -420,6 +420,7 @@ public sealed class PerOperationEndToEndTests
             var args = ctor.GetParameters().Select<System.Reflection.ParameterInfo, object>(p =>
                 p.ParameterType == typeof(MatrixTestRunner) ? runner :
                 p.ParameterType == typeof(IRandomProvider) ? random :
+                p.ParameterType == typeof(DiceRoller) ? dice :
                 throw new InvalidOperationException($"Unexpected ctor param {p.ParameterType}")
             ).ToArray();
             return (IOperationResolver)ctor.Invoke(args);

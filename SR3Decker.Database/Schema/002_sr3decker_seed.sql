@@ -27,6 +27,7 @@ VALUES
   ('LocateFile',        'Locate File',           'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a specific file on a host.'),
   ('LocateDecker',      'Locate Decker',         'Index',   'Index',            'Interrogation', 'Scanner',   0, 'sr3', 216, 'Locate another decker on the matrix.'),
   ('LocateHost',        'Locate Host',           NULL,      'LTG rating',       'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a host by name or address via an LTG index.'),
+  ('LocatePltg',        'Locate PLTG',           NULL,      'RTG rating',       'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a private local telecommunications grid via an RTG index.'),
   ('LocateFrame',       'Locate Frame',          'Index',   'Index',            'Interrogation', 'Scanner',   0, 'mat', 100, 'Find a frame or agent active in the node.'),
   ('LocateIc',          'Locate IC',             'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find an IC program active in the node.'),
   ('LocateSlave',       'Locate Slave',          'Index',   'Index',            'Interrogation', 'Browse',    0, 'sr3', 216, 'Find a slaved device on a host or grid.'),
@@ -162,4 +163,4 @@ VALUES
 
 -- Bump the schema version stamp.
 DELETE FROM schema_version;
-INSERT INTO schema_version(version) VALUES (4);
+INSERT INTO schema_version(version) VALUES (5);
