@@ -168,6 +168,7 @@ public sealed class CybercombatController
             {
                 p.CombatPoolRemaining = session.Decker.CombatPoolMax;
                 session.CombatPoolRemaining = session.Decker.CombatPoolMax;
+                session.HackingPoolRemaining = session.Decker.HackingPoolMax;
             }
         }
         State.Participants.RemoveAll(p => !p.IsDecker && (p.Ic?.Crashed ?? true));

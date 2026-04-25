@@ -313,6 +313,13 @@ public sealed class MatrixSessionService : IMatrixSessionService
             EvaluateIcSensorTests(session);
         }
 
+        // Auto-refresh hacking pool after each operation (non-combat: each operation = discrete action).
+        if (session.HackingPoolRemaining < session.Decker.HackingPoolMax)
+        {
+            session.HackingPoolRemaining = session.Decker.HackingPoolMax;
+            Log(LogLevel.Info, $"Hacking pool refreshed ({session.HackingPoolRemaining}).");
+        }
+
         Raise();
         return result with { SheafEvents = sheafEvents };
     }
@@ -388,7 +395,9 @@ public sealed class MatrixSessionService : IMatrixSessionService
 
     public CombatState StartCombat()
     {
-        var state = _combat.StartCombat(Session);
+        var session = Session;
+        session.HackingPoolRemaining = session.Decker.HackingPoolMax;
+        var state = _combat.StartCombat(session);
         foreach (var p in state.Participants)
         {
             Log(LogLevel.Info, $"{p.Name}: initiative {p.InitiativeRolled}", p.InitiativeRollSnapshot, "Combat");
