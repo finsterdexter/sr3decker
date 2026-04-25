@@ -149,18 +149,130 @@ VALUES
   (4, 'Black operation: Ares Military Grid', 'Military-grade node — Ares Military Grid. Expect lethal Black IC on the sheaf.',          4, 'Restricted LTG',    'Red',    9, 'Datajack (High-End)',    'Datajack',  6);
 
 -- Canonical grids (SR3 core p.202–203, Matrix supp. p.46–48).
+-- RTG sample list from Matrix supp. p.160–161.
 INSERT OR IGNORE INTO grids
   (name, scope, color, security_rating, connection_type)
 VALUES
+  -- LTGs
   ('Seattle LTG',                'Ltg',  'Green',  4, 'Wirecom'),
   ('California Free State LTG',  'Ltg',  'Green',  5, 'Wirecom'),
   ('Denver LTG',                 'Ltg',  'Orange', 6, 'Wirecom'),
   ('Restricted LTG',             'Ltg',  'Orange', 7, 'Wirecom'),
+
+  -- North American RTGs
   ('UCAS RTG',                   'Rtg',  'Orange', 7, 'Wirecom'),
   ('PCC RTG',                    'Rtg',  'Orange', 7, 'Wirecom'),
   ('CAS RTG',                    'Rtg',  'Orange', 8, 'Wirecom'),
+  ('California Free State RTG',  'Rtg',  'Green',  5, 'Wirecom'),
+  ('CFS North RTG',              'Rtg',  'Green',  5, 'Wirecom'),
+  ('CFS South RTG',              'Rtg',  'Green',  6, 'Wirecom'),
+  ('CAS Central RTG',            'Rtg',  'Green',  6, 'Wirecom'),
+  ('CAS Gulf RTG',               'Rtg',  'Green',  6, 'Wirecom'),
+  ('CAS Seaboard RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+  ('CAS Texas RTG',              'Rtg',  'Green',  7, 'Wirecom'),
+  ('Denver RTG',                 'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Algonkian-Manitou RTG',      'Rtg',  'Green',  6, 'Wirecom'),
+  ('Athabascan RTG',             'Rtg',  'Green',  6, 'Wirecom'),
+  ('Pueblo Council RTG',         'Rtg',  'Green',  6, 'Wirecom'),
+  ('Salish-Shidhe RTG',          'Rtg',  'Green',  6, 'Wirecom'),
+  ('Sioux Nation RTG',           'Rtg',  'Green',  7, 'Wirecom'),
+  ('Trans-Polar Aleut RTG',      'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Ute Nation RTG',             'Rtg',  'Green',  6, 'Wirecom'),
+  ('Quebec RTG',                 'Rtg',  'Green',  6, 'Wirecom'),
+  ('Tir Tairngire RTG',          'Rtg',  'Green',  7, 'Wirecom'),
+  ('Tsimshian RTG',              'Rtg',  'Orange', 7, 'Wirecom'),
+  ('UCAS Midwest RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+  ('UCAS Northeast RTG',         'Rtg',  'Green',  6, 'Wirecom'),
+  ('UCAS North Central RTG',     'Rtg',  'Green',  6, 'Wirecom'),
+  ('UCAS Seattle RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+  ('UCAS South RTG',             'Rtg',  'Green',  6, 'Wirecom'),
+  ('UCAS West RTG',              'Rtg',  'Green',  6, 'Wirecom'),
+
+  -- African and Asian RTGs
+  ('Asante Nation RTG',          'Rtg',  'Green',  6, 'Wirecom'),
+  ('Baule Empire RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+  ('Canton Confederation RTG',   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Free City of Kronstadt RTG', 'Rtg',  'Blue',   4, 'Wirecom'),
+  ('Guangxi RTG',                'Rtg',  'Orange', 7, 'Wirecom'),
+  ('Hong Kong RTG',              'Rtg',  'Green',  5, 'Wirecom'),
+  ('Korea RTG',                  'Rtg',  'Green',  6, 'Wirecom'),
+  ('Manchuria RTG',              'Rtg',  'Green',  6, 'Wirecom'),
+  ('Russia RTG',                 'Rtg',  'Orange', 7, 'Wirecom'),
+  ('Russia East RTG',            'Rtg',  'Orange', 7, 'Wirecom'),
+  ('Russia Moscow RTG',          'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Russia Siberia RTG',         'Rtg',  'Green',  6, 'Wirecom'),
+  ('Russia Vladivostok RTG',     'Rtg',  'Green',  6, 'Wirecom'),
+  ('Yakut RTG',                  'Rtg',  'Orange', 7, 'Wirecom'),
+
+  -- Central/South American RTGs
+  ('Amazonia RTG',               'Rtg',  'Green',  9, 'Wirecom'),
+  ('Amazonia Central RTG',       'Rtg',  'Green',  6, 'Wirecom'),
+  ('Amazonia North RTG',         'Rtg',  'Green',  9, 'Wirecom'),
+  ('Amazonia South RTG',         'Rtg',  'Green',  4, 'Wirecom'),
+  ('Venezuela RTG',              'Rtg',  'Green',  4, 'Wirecom'),
+  ('Aztlan RTG',                 'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Aztlan Baja RTG',            'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Aztlan Central RTG',         'Rtg',  'Orange', 9, 'Wirecom'),
+  ('Aztlan North RTG',           'Rtg',  'Orange', 9, 'Wirecom'),
+  ('Aztlan South RTG',           'Rtg',  'Orange', 8, 'Wirecom'),
+  ('Aztlan Yucatan RTG',         'Rtg',  'Orange', 7, 'Wirecom'),
+  ('Caribbean League RTG',       'Rtg',  'Green',  3, 'Wirecom'),
+  ('Bermuda RTG',                'Rtg',  'Green',  6, 'Wirecom'),
+  ('Cuba RTG',                   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Grenada RTG',                'Rtg',  'Green',  6, 'Wirecom'),
+  ('Jamaica RTG',                'Rtg',  'Green',  6, 'Wirecom'),
+  ('South Florida RTG',          'Rtg',  'Green',  6, 'Wirecom'),
+  ('Virgin Islands RTG',         'Rtg',  'Green',  6, 'Wirecom'),
+  ('Peru RTG',                   'Rtg',  'Green',  4, 'Wirecom'),
+
+  -- European RTGs
+  ('Allied German States RTG',   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Badensian Palatinate RTG',   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Bavaria RTG',                'Rtg',  'Green',  6, 'Wirecom'),
+  ('Berlin RTG',                 'Rtg',  'Green',  6, 'Wirecom'),
+  ('Brandenburg RTG',            'Rtg',  'Green',  6, 'Wirecom'),
+  ('Duchy of Pomorya RTG',       'Rtg',  'Green',  6, 'Wirecom'),
+  ('Franconia RTG',              'Rtg',  'Green',  6, 'Wirecom'),
+  ('Free City of Hamburg RTG',   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Greater Frankfurt RTG',      'Rtg',  'Green',  6, 'Wirecom'),
+  ('Hessen-Nassau RTG',          'Rtg',  'Green',  6, 'Wirecom'),
+  ('Marienbad Council RTG',      'Rtg',  'Green',  6, 'Wirecom'),
+  ('North German League RTG',    'Rtg',  'Green',  6, 'Wirecom'),
+  ('Northrhine-Ruhr RTG',        'Rtg',  'Green',  6, 'Wirecom'),
+  ('Saxony RTG',                 'Rtg',  'Green',  6, 'Wirecom'),
+  ('Thuringen RTG',              'Rtg',  'Green',  6, 'Wirecom'),
+  ('Troll Kingdom Black Forest', 'Rtg',  'Green',  6, 'Wirecom'),
+  ('Westphalia RTG',             'Rtg',  'Green',  6, 'Wirecom'),
+  ('Westrhine-Luxembourg RTG',   'Rtg',  'Green',  6, 'Wirecom'),
+  ('Wurttemberg RTG',            'Rtg',  'Green',  6, 'Wirecom'),
+  ('Austria RTG',                'Rtg',  'Green',  6, 'Wirecom'),
+  ('Austria Central RTG',        'Rtg',  'Green',  6, 'Wirecom'),
+  ('Austria West RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+  ('Free State of Konigsberg RTG','Rtg', 'Green',  6, 'Wirecom'),
+  ('Great Britain RTG',          'Rtg',  'Green',  6, 'Wirecom'),
+  ('Portugal RTG',               'Rtg',  'Green',  6, 'Wirecom'),
+  ('Swiss Confederation RTG',    'Rtg',  'Green',  6, 'Wirecom'),
+  ('Swiss-French Confederation RTG','Rtg','Green', 6, 'Wirecom'),
+  ('Tir na nOg RTG',             'Rtg',  'Green',  6, 'Wirecom'),
+  ('United Netherlands RTG',     'Rtg',  'Green',  6, 'Wirecom'),
+  ('Vatican City RTG',           'Rtg',  'Green',  6, 'Wirecom'),
+
+  -- Satellite Constellation RTGs
+  ('Angel SatCom',               'Rtg',  'Orange', 10, 'Satcom'),
+  ('Ares SkyFire',               'Rtg',  'Red',    11, 'Satcom'),
+  ('FreeSat',                    'Rtg',  'Green',  6,  'Satcom'),
+  ('NewsNet SatNet',             'Rtg',  'Green',  9,  'Satcom'),
+  ('Nova Teledyne',              'Rtg',  'Red',    11, 'Satcom'),
+  ('Orbital Dynamix',            'Rtg',  'Red',    12, 'Satcom'),
+  ('Protocol',                   'Rtg',  'Red',    10, 'Satcom'),
+  ('Renraku GlobalLink',         'Rtg',  'Red',    11, 'Satcom'),
+  ('TriCom Global',              'Rtg',  'Orange', 10, 'Satcom'),
+  ('Tricom Prime',               'Rtg',  'Red',    12, 'Satcom'),
+  ('UCAS Skylink',               'Rtg',  'Orange', 9,  'Satcom'),
+
+  -- PLTGs
   ('Private PLTG',               'Pltg', 'Red',   10, 'Wirecom');
 
 -- Bump the schema version stamp.
 DELETE FROM schema_version;
-INSERT INTO schema_version(version) VALUES (5);
+INSERT INTO schema_version(version) VALUES (6);
