@@ -86,15 +86,6 @@ dotnet watch run --project SR3Decker.Avalonia
 6. **Cybercombat** — Click a revealed IC → **Start Combat** or **Attack**. Initiative is rolled automatically. Combat actions, IC turns, and round transitions are all logged.
 7. **Combat ends** — When all IC are crashed, a confirmation dialog appears and you return to the Matrix tab automatically.
 
-## Rules references
-
-- `docs/FnPr-SR_RPG3rdEdition.pdf` — SR3 core rulebook
-- `docs/FnPr-SR_Matrix.pdf` — Matrix supplement
-
-## Contributing
-
-See `CLAUDE.md` for detailed architectural decisions, coding conventions, and project context.
-
 ## License
 
 This project is a fan work for Shadowrun 3rd Edition. Shadowrun is a registered trademark of The Topps Company, Inc. This project is not affiliated with or endorsed by Catalyst Game Labs or The Topps Company.
