@@ -17,3 +17,6 @@ obj/
 
 # Claude
 .claude/
+
+# Rules reference PDFs (copyrighted — not distributed)
+docs/*.pdf
